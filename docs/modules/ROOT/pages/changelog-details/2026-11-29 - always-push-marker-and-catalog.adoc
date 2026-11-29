@@ -1,0 +1,9 @@
+= 2026-11-29
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== Always-push marker and catalog
+
+xref:how-to/local-first-git-and-ci.adoc[Local-first git and CI] now documents the always-push exception for anyone adopting `dev-centr/agent-rules`.
+
+Repos that every machine must keep at the same `HEAD` opt in with a committed `.agent-push-policy.json5` marker at the repository root. Agents copy what they find into a machine-local `$CODE_ROOT/always-push-repos.json5` catalog. The page links the rule, skill, docs, and both schemas on `blob/main`. Everywhere else, local-first remains the default.

@@ -1,7 +1,7 @@
 = Local-first git and CI
-:description: Commit locally by default, push on request, stack dependent work on one branch, and split fast GitHub Actions checks from heavy package builds with short artifact retention.
+:description: Commit locally by default, push on request, opt in to always-push for repos that must stay in sync, stack dependent work on one branch, and split fast GitHub Actions checks from heavy package builds with short artifact retention.
 :page-last-author: name=Ryan Johnson; harness=grok-bot; model=unknown
-:page-last-edited: 2026-11-25
+:page-last-edited: 2026-11-29
 
 Goal:: Keep work committed and tested on your machine, push when you mean to, and keep GitHub Actions fast and cheap.
 Why:: A silent daily auto-push can publish a half-finished experiment or collide with someone else editing the same checkout. A pull request per step slows down dependent work on a solo repository. Running installer builds on every push burns minutes and leaves artifacts around for months.
@@ -14,7 +14,7 @@ Stop before `git push` unless you were asked to push or deploy, or the project h
 
 Do not install a blind 24-hour auto-push timer. Timers do not know whether the work is finished, whether another person or agent is mid-edit, or whether the branch was only a local experiment.
 
-This is the default for agents as well as humans. An agent that can commit can still wait for a push request.
+This is the default for agents as well as humans. An agent that can commit can still wait for a push request. Repos that every machine must keep at the same `HEAD` can <<always-push,opt into always-push>> instead.
 
 == Use a daily unpushed-commits reminder
 
@@ -107,6 +107,30 @@ jobs:
           path: dist/
           retention-days: 1
 ----
+
+[#always-push]
+== Opt in to always-push for repos that must stay in sync
+
+Local-first is the default. Some repositories cannot wait for a push request: every machine that uses them needs the same `HEAD`. Shared agent-rules trees are the usual case.
+
+If you adopt link:https://github.com/dev-centr/agent-rules[`dev-centr/agent-rules`], those repos opt in with a committed marker at the repository root. The only filename is `.agent-push-policy.json5`. It does not belong under `.github/`. The schema is link:https://github.com/dev-centr/agent-rules/blob/main/schemas/agent-push-policy/agent-push-policy.schema.json[`schemas/agent-push-policy/agent-push-policy.schema.json`]. A valid marker has `schema: "agent-push-policy/1"`, `policy: "always-push"`, and a `reason` that says why the repo cannot stay local-only:
+
+[source,json5,subs=none]
+----
+{
+  schema: "agent-push-policy/1",
+  policy: "always-push",
+  reason: "Shared agent-rules must stay in sync across machines.",
+}
+----
+
+Agents also keep a machine-local catalog at `$CODE_ROOT/always-push-repos.json5`. Do not commit that file. When they see a valid marker, they register the repo in the catalog. The catalog schema is link:https://github.com/dev-centr/agent-rules/blob/main/schemas/agent-push-policy/always-push-repos.schema.json[`schemas/agent-push-policy/always-push-repos.schema.json`].
+
+At end of run, a repo that has the marker, or that is listed in the catalog, is committed and pushed. Guest-repo, fork, and protected-branch rules still apply. Always-push is not permission to force-push. Everywhere else, the local-first default stands.
+
+Rule: link:https://github.com/dev-centr/agent-rules/blob/main/general/always-push-repos.md[`general/always-push-repos.md`].
+Skill: link:https://github.com/dev-centr/agent-rules/blob/main/skills/always-push-repos/SKILL.md[`always-push-repos`].
+Docs: link:https://github.com/dev-centr/agent-rules/blob/main/docs/modules/agent-rules/pages/always-push-repos.adoc[`always-push-repos`].
 
 == Related
 

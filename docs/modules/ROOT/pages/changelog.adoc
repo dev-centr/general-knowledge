@@ -1,6 +1,13 @@
 = Changelog
 :page-last-author: name=Ryan Johnson; harness=grok-bot; model=unknown
-:page-last-edited: 2026-11-25
+:page-last-edited: 2026-11-29
+
+== 2026-11-29
+
+=== Always-push marker and catalog
+
+* Documented the always-push marker and catalog workflow on xref:how-to/local-first-git-and-ci.adoc[Local-first git and CI] for anyone adopting `dev-centr/agent-rules`.
+* Detail: xref:changelog-details/2026-11-29 - always-push-marker-and-catalog.adoc[Always-push marker and catalog].
 
 == 2026-11-25
 
