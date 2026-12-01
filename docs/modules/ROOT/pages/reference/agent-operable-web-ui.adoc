@@ -126,6 +126,9 @@ link:https://ui-sdk.dev/[**Vercel UI SDK**] (link:https://github.com/vercel-labs
 | `createAgent()` (`snapshot`, `query`, `act`, `allow`, `details.source === "agent"`) + `registerTools()` automatic **WebMCP** (`document.modelContext`) publisher
 |===
 
+SolidJS version requirement::
+`@ui-sdk/solid` targets **SolidJS 2.0** (`solid-js >=2.0.0 <3` and `@solidjs/web >=2.0.0 <3`; Solid 1.x is not supported). All new Dev-Centr SolidJS and SolidStart web projects enforce **SolidJS v2.0+** so they remain directly compatible with `@ui-sdk/solid` and the mandatory WebMCP layer.
+
 === Comparison with headless UI libraries
 
 [cols="1,2,2,2",options="header"]

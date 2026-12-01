@@ -169,7 +169,7 @@ export const unregisterTools = registerTools(agent, {
 
 [NOTE]
 ====
-Adapters exist for React, Vue, Svelte, Solid, and Web Components, plus a coding-agent skill (`npx skills@latest add vercel-labs/ui --skill ui-sdk`). Because `vercel-labs/ui` is public beta (`0.1.0-beta.x`), pin versions intentionally and review release notes on upgrade.
+Adapters exist for React, Vue, Svelte, Solid, and Web Components, plus a coding-agent skill (`npx skills@latest add vercel-labs/ui --skill ui-sdk`). For SolidJS / SolidStart projects, `@ui-sdk/solid` requires **SolidJS v2.0+** (`solid-js >=2.0.0 <3` and `@solidjs/web >=2.0.0 <3`; Solid 1.x is unsupported)—all new Dev-Centr SolidJS/SolidStart projects enforce SolidJS v2.0+. Because `vercel-labs/ui` is public beta (`0.1.0-beta.x`), pin versions intentionally and review release notes on upgrade.
 ====
 
 == Step 3: Enforce safety and provenance

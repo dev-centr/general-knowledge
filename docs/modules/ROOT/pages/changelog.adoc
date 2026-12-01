@@ -7,7 +7,7 @@
 === WebMCP mandatory across all web surfaces (Band A)
 
 * Promoted **Agent-operable UI surface (WebMCP)** from Web Band B to **Band A** in xref:explanation/architecture/classes/web.adoc[Web delivery class], xref:reference/auxiliary-features-checklist.adoc[Auxiliary features checklist], and `examples/product-essentials/auxiliary-web.cmk` (`id="web.a.agent-ui"`), covering marketing, landing, and docs sites (entry-point/navigation and declarative form tools) as well as interactive apps.
-* Updated xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI], xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app], `agent-ui-adoption-flow`, and xref:reference/recommended-tools.adoc[Recommended tools] to remove the static/marketing N/A exemption and present Vercel UI SDK (shadcn UI SDK) structure cleanly alongside `shadcn/ui`.
+* Updated xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI], xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app], `agent-ui-adoption-flow`, and xref:reference/recommended-tools.adoc[Recommended tools] to remove the static/marketing N/A exemption, present Vercel UI SDK (shadcn UI SDK) structure cleanly alongside `shadcn/ui`, and enforce **SolidJS v2.0+** (`solid-js >=2.0.0 <3`, `@solidjs/web >=2.0.0 <3`) on new SolidJS/SolidStart projects for `@ui-sdk/solid` compatibility.
 * Detail: xref:changelog-details/2026-12-01 - mandatory-webmcp-all-web-surfaces.adoc[WebMCP mandatory across all web surfaces].
 
 == 2026-11-29

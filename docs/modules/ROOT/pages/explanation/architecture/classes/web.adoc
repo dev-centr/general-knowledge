@@ -98,7 +98,7 @@ Dense UI architecture notes: xref:explanation/architecture/ui-heavy-web-apps.ado
 
 | **Agent-operable UI surface (WebMCP)**
 | A
-| Mandatory baseline on all web surfaces (including marketing, landing, and docs sites): feature-detect WebMCP (`document.modelContext`) to expose entry-point/navigation tools (login, app launch, docs search, pricing) and declarative `<form toolname>` attributes; interactive apps add domain tools or a structured UI bridge (e.g., Vercel UI SDK `createAgent` + `registerTools`) with `allow` gates on destructive actions and server authz intact — xref:reference/agent-operable-web-ui.adoc[reference] · xref:how-to/add-agent-operable-web-ui.adoc[how-to]
+| Mandatory baseline on all web surfaces (including marketing, landing, and docs sites): feature-detect WebMCP (`document.modelContext`) to expose entry-point/navigation tools (login, app launch, docs search, pricing) and declarative `<form toolname>` attributes; interactive apps add domain tools or a structured UI bridge (e.g., Vercel UI SDK `createAgent` + `registerTools`) with `allow` gates on destructive actions and server authz intact. SolidJS / SolidStart web projects enforce **SolidJS v2.0+** (`solid-js >=2.0.0 <3`, `@solidjs/web >=2.0.0 <3`) for `@ui-sdk/solid` compatibility — xref:reference/agent-operable-web-ui.adoc[reference] · xref:how-to/add-agent-operable-web-ui.adoc[how-to]
 |===
 
 == Help for web apps
