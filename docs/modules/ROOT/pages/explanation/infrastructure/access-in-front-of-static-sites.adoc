@@ -1,7 +1,7 @@
 = Access in front of static sites
-:description: Why member-only docs stay static (Antora, MkDocs, Docusaurus) and put Cloudflare Access on the hostname instead of rewriting the site as an app. How Access learns GitHub org membership at login.
+:description: Why member-only docs stay static (Antora, MkDocs, Docusaurus) and put Cloudflare Access on the hostname instead of rewriting the site as an app. GitHub login is Private Docs Login.
 :page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
-:page-last-edited: 2026-11-19
+:page-last-edited: 2026-12-01
 
 Static documentation generators do not log people in. They emit HTML, CSS, and a search index. **Privacy is a hosting job:** put an identity-aware reverse proxy on the hostname so unauthenticated requests never see those files.
 
@@ -32,7 +32,7 @@ Per-page ACLs inside one site are the exception. Two playbooks (public vs privat
 | **Cloudflare Access** (Zero Trust) on the orange-cloud hostname. SSO cookie; HTML never leaves the edge for strangers.
 
 | Identity
-| Preferred: GitHub org or GitLab group through Private Docs Login. Fallback: a per-team GitHub OAuth app. Also Google Workspace / Google accounts, or email one-time PIN. Access does **not** invent a second password database.
+| GitHub org or GitLab group through Private Docs Login. Also Google Workspace / Google accounts, or email one-time PIN. Access does **not** invent a second password database.
 |===
 
 [source,mermaid]
@@ -51,84 +51,25 @@ flowchart LR
 Orange-cloud (proxied) DNS is required so Access can intercept the request. Grey-cloud to GitHub Pages cannot do this; that path is for **public** sites (xref:how-to/github-pages-custom-domain.adoc[GitHub Pages custom domain]).
 
 [[preferred-login]]
-== Preferred login
+== Private Docs Login
 
-The preferred gate is one OpenID Connect issuer, Private Docs Login. A GitHub organization opts in by installing that one GitHub App, published by the antora-supplemental organization. A GitLab group opts in by inviting the configured user. GitLab does not ship a GitHub-style installation, and a group the person merely belongs to is not opted in. The ID token lists those organizations and groups with a forge prefix (`github:<host>:<org>`, `gitlab:<host>:<group path>`) plus a `forge` claim.
+The gate is one OpenID Connect issuer, Private Docs Login. A GitHub organization opts in by installing that one GitHub App, published by the antora-supplemental organization. A GitLab group opts in by inviting the configured user. GitLab does not ship a GitHub-style installation, and a group the person merely belongs to is not opted in. The ID token lists those organizations and groups with a forge prefix (`github:<host>:<org>`, `gitlab:<host>:<group path>`) plus a `forge` claim.
 
 Cloudflare Access is one client of that issuer: a generic OIDC identity provider. The issuer's listen address and public URL are configuration, so Access is not the required host. Operator steps: https://docs.devcentr.org/tools/private-docs-login/how-to/[How to host the issuer]. Registering the client does not replace an identity provider that is already in use.
 
 [[how-github-org-membership]]
-== Fallback: how a stock GitHub IdP learns org membership
+== How login learns org membership
 
-This section is the fallback, a GitHub OAuth app per Access team (example name `Team docs (Access)`, callback on `<team-name>.cloudflareaccess.com`). The preferred path is <<preferred-login>>.
+Access does not scrape the forge, and it does not keep a member roster of its own. **Private Docs Login answers at login** by putting the opted-in organizations and groups on the ID token. The Allow rule matches that groups claim. Access then stores the answer in a session cookie until the cookie expires.
 
-Cloudflare does not scrape the GitHub org, and it does not keep a member roster of its own. **GitHub answers at login.** Access then stores that answer in a session cookie until the cookie expires.
+Membership is checked when the person signs in, not on every page view. Kick them from the organization and they stay in until the Access session expires, unless you revoke the user under Zero Trust **Team & Resources** -> **Users**. If they join after a failed login, they sign in again so the new token lists the organization.
 
-.GitHub answers "are they in the org?" at login
-[.themed-svg]
-image::access-github-membership-flow.svg[alt="How Cloudflare Access learns GitHub org membership: OAuth, GET /user/orgs, Allow or Deny"]
-
-=== Handshake
-
-. Fallback only: you register a **GitHub OAuth App** (org-owned is best) and paste its Client ID / secret into Zero Trust as the GitHub identity provider. Homepage and callback URLs are the Zero Trust team domain (`https://<team-name>.cloudflareaccess.com`), not the docs hostname. Mocks: xref:how-to/cloudflare-access-static-site.adoc#github-as-idp[How-to · GitHub as IdP]. The preferred path does not create this app.
-. The first **Authorize** grants Cloudflare Access **read-only organizations and teams** plus **read-only email**. Those are GitHub's `read:org` and `user:email` scopes.
-. A visitor hits the member hostname. Access has no JWT cookie, so it sends them to GitHub's login / consent screen.
-. GitHub authenticates them and (if they approve) hands Access a short-lived token.
-. Access calls GitHub's API with that token (`GET /user/orgs`, and teams when the policy asks) and builds an identity: GitHub user, email, org list, team list.
-. The Access **Allow** rule is "login method = GitHub **and** GitHub organization = `your-org`" (optionally a team). If `your-org` is in that list, Access sets a JWT cookie and the static HTML loads. If not, deny -- the origin never runs.
-
-[source,mermaid]
-----
-sequenceDiagram
-  participant V as Visitor
-  participant A as Cloudflare Access
-  participant G as GitHub
-  participant O as Static origin
-  V->>A: GET https://team.docs...
-  A-->>V: Access login (no JWT)
-  V->>G: OAuth (orgs + teams, email)
-  G-->>A: token
-  A->>G: GET /user/orgs
-  G-->>A: [your-org, ...]
-  alt org matches Allow policy
-    A-->>V: JWT cookie
-    V->>O: GET (cookie)
-    O-->>V: HTML
-  else not in org
-    A-->>V: deny
-  end
-----
-
-GitHub login **without** an org (or team) rule would let any GitHub user in. The organization selector is the gate. You do not need a GitHub organization to use GitHub as an IdP at all -- but then you must gate on email or another selector.
-
-=== Session vs live membership
-
-Access does **not** re-query GitHub on every page view. Membership is checked when the person signs in. Kick them from the org and they stay in until the Access session expires, unless you revoke the user under Zero Trust **Team & Resources** -> **Users**.
-
-If someone **joins** the org after a failed login, GitHub may keep serving the old (empty) org list until they revoke the OAuth app under GitHub **Settings** -> **Applications** and sign in again. Cloudflare documents this under the GitHub IdP troubleshooting notes.
-
-=== When GitHub will not tell Access
-
-If the GitHub organization **restricts third-party OAuth apps**, an org owner must approve this OAuth app or Access cannot see membership -- people in the org still look like outsiders. Approve the app under the org's **Third-party access** / OAuth app policy, then have readers sign in again.
-
-=== Consent lists every org you are in
-
-Authorize is not "pick the Access Allow org." Cloudflare requested `read:org`, so GitHub shows **all** orgs on the operator's (or reader's) account. An org-owned OAuth App is auto-granted for its owner org. Orgs **without** OAuth App access restrictions may appear as already granted when any member authorizes the app -- that does **not** put those orgs' members through Access. The Allow policy still matches one org slug. Operator how-to: xref:how-to/cloudflare-access-static-site.adoc#github-consent-other-orgs[Other orgs on the Authorize screen].
+A login with no groups rule would let any successful Private Docs Login through. The groups claim is the gate.
 
 [[what-agents-cannot-automate]]
 == What agents cannot automate
 
-That limit belongs to the fallback stock GitHub identity provider. The preferred issuer is a GitHub App named Private Docs Login. A local command posts a manifest a person approves in GitHub. That approval is still a click. See <<preferred-login>>.
-
-The fallback GitHub OAuth App is a **dashboard** object. GitHub's REST API has no "create OAuth App" route. An agent with a working GitHub connection can list org members and still cannot mint `client_id` / `client_secret`. Cloudflare then refuses the GitHub identity provider: `missing_client_id_or_client_secret`.
-
-.Human step, then API
-[.themed-svg]
-image::access-setup-order.svg[alt="IdP first, lock last: GitHub UI OAuth App, then Zero Trust IdP, policy, Access apps"]
-
-.GitHub OAuth Apps have no create API
-[.themed-svg]
-image::access-github-oauth-no-api.svg[alt="POST OAuth App does not exist; Cloudflare IdP create needs client_id and client_secret"]
+Installing the Private Docs Login GitHub App is a person's approval in GitHub. A local command can post the manifest. The approval is still a click. See <<preferred-login>>.
 
 A **Pages-scoped API token** (typical CI secret for `wrangler pages deploy`) is a second trap. It may list Access applications as an empty array (`200`) and still return **`403 Authentication error`** on identity providers, organizations, and policies. Access writes need the **Global API Key** (plus account email) or a token that includes Access Apps/Policies and Identity Providers. In Composio those are two different toolkits: xref:how-to/composio-cloudflare-connection.adoc[Connect Cloudflare in Composio].
 
@@ -136,19 +77,9 @@ A **Pages-scoped API token** (typical CI secret for `wrangler pages deploy`) is 
 [.themed-svg]
 image::access-api-token-vs-key.svg[alt="Pages token 403s on identity providers; Global API Key can write Access"]
 
-Do not attach Access applications to live hostnames until the GitHub IdP and Allow policy exist. Applications deny by default.
+Do not attach Access applications to live hostnames until the OpenID Connect identity provider and Allow policy exist. Applications deny by default.
 
-Creating the GitHub IdP via API is still not the last human step. `POST .../identity_providers` can succeed (`200`) and return `messages`: "Finish enterprise enablement by going to `https://<team-name>.cloudflareaccess.com/cdn-cgi/access/enterprise-setup/<opaque>`." That URL is one-shot and can return Cloudflare **error 500** (Internal server error, a Ray ID). A later `GET` on the IdP does not reissue it. The durable path is the **Cloudflare** dashboard (**Finish setup**, then **Test**), with **GitHub** already unlocked in the same browser so 2FA does not break the return. Official wording: link:https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/github/[GitHub identity provider] (step "Finish setup").
-
-.API enterprise-setup can 500
-[.themed-svg]
-image::access-api-enterprise-setup.svg[alt="Redacted API enterprise-setup message and 500 fallback"]
-
-.Dashboard Finish setup / Test
-[.themed-svg]
-image::access-mock-finish-setup.svg[alt="Identity providers list with Finish setup and Test"]
-
-Task order and mocks: xref:how-to/cloudflare-access-static-site.adoc#access-setup-order[Protect a static site with Cloudflare Access] · xref:how-to/cloudflare-access-static-site.adoc#finish-github-setup[Finish GitHub setup].
+Task order: xref:how-to/cloudflare-access-static-site.adoc#access-setup-order[Protect a static site with Cloudflare Access].
 
 == What Access is not
 
@@ -162,5 +93,4 @@ Task order and mocks: xref:how-to/cloudflare-access-static-site.adoc#access-setu
 * xref:business-bootstrap::infra/index.adoc[Org infra] -- DNS and platform resources
 * xref:how-to/github-pages-custom-domain.adoc[GitHub Pages custom domain] -- public hostname; opposite of this pattern
 * xref:how-to/composio-cloudflare-connection.adoc[Connect Cloudflare in Composio]
-* link:https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/github/[Cloudflare: GitHub identity provider]
 * link:https://developers.cloudflare.com/cloudflare-one/access-controls/policies/[Cloudflare: Access policies]

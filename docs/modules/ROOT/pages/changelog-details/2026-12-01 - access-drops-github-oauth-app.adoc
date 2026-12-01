@@ -1,0 +1,17 @@
+= 2026-12-01
+
+:hide-page:
+:navtree-parent: changelog.adoc
+:page-audience: Maintainers of member-only static sites
+:page-usage-context: Changelog detail
+:page-orig-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+
+== Access guides drop the GitHub OAuth app
+
+GitHub and GitLab readers of a member-only static site sign in through Private Docs Login. A per-team GitHub OAuth app is not a path in these guides.
+
+* xref:how-to/cloudflare-access-static-site.adoc[Protect a static site with Cloudflare Access] keeps the OpenID Connect issuer, the groups-claim Allow policy, Google, and one-time PIN.
+* xref:explanation/infrastructure/access-in-front-of-static-sites.adoc[Access in front of static sites] explains membership from the ID token's groups claim.
+* The how-to index, recommended tools, and the Composio Cloudflare connection use the same login.

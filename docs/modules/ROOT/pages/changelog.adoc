@@ -4,6 +4,11 @@
 
 == 2026-12-01
 
+=== Access guides drop the GitHub OAuth app
+
+* Member-only static sites sign GitHub and GitLab readers in through Private Docs Login. The how-to and the explanation no longer describe a per-team GitHub OAuth app.
+* Detail: xref:changelog-details/2026-12-01 - access-drops-github-oauth-app.adoc[Access guides drop the GitHub OAuth app].
+
 === MCP and the command line
 
 * Explanation xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]: a stdio MCP server is a process the editor leaves open, and a skill is a command the agent runs and that then exits. A one-shot tool belongs in a project config or a skill, not in the user-wide server list.
