@@ -1,0 +1,12 @@
+= 2026-12-01
+
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== WebMCP mandatory across all web surfaces
+
+Promoted **WebMCP** (`document.modelContext`) from an interactive-only Web Band B item to a **Web Band A baseline** across all web designs—including marketing, landing, and documentation sites—because agents routinely land on marketing pages to reach sign-in, launch the app, check pricing, search docs, or submit forms.
+
+* Updated xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI] to present the **Vercel UI SDK (shadcn UI SDK)** layer structure (`shadcn/ui` → `@ui-sdk/core` → framework adapters → `@ui-sdk/<framework>/agent` → WebMCP) and remove the marketing/static N/A exemption.
+* Updated xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app] and regenerated `agent-ui-adoption-flow` themed SVGs with Step 2A entry-point/navigation WebMCP for marketing and docs sites.
+* Moved the checklist row to **Web Band A** in xref:explanation/architecture/classes/web.adoc[Web delivery class], xref:reference/auxiliary-features-checklist.adoc[Auxiliary features checklist], and `examples/product-essentials/auxiliary-web.cmk` (`id="web.a.agent-ui"`).

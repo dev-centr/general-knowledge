@@ -1,16 +1,16 @@
 = Add an agent-operable UI layer to a web app
-:description: Task-oriented guide for exposing a structured, safe state and action surface to AI agents using plain WebMCP (document.modelContext) or a behavior-driven bridge such as Vercel UI SDK.
-:page-audience: Web developers and AI coding agents building interactive browser apps
-:page-usage-context: How-to on the general-knowledge hub — wire WebMCP or a UI SDK-class agent bridge onto an interactive web app with safety gates and graceful fallback
+:description: Task-oriented guide for wiring mandatory WebMCP (document.modelContext) across marketing sites, docs hubs, forms, and interactive SPAs, plus optional Vercel UI SDK (shadcn UI SDK) agent bridges.
+:page-audience: Web developers and AI coding agents building web sites and browser apps
+:page-usage-context: How-to on the general-knowledge hub — wire feature-detected WebMCP entry-point, form, and state/action tools with safety gates and graceful fallback
 :page-orig-author: Ryan Johnson
 :page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini 4 Neon
-:page-last-edited: 2026-11-24
+:page-last-edited: 2026-12-01
 :page-created: 2026-11-24
 :page-published: 2026-11-24
 :page-diataxis: how-to
 :page-doc-type: how-to
 :page-status: published
-:page-keywords: WebMCP, document.modelContext, UI SDK, createAgent, registerTools, web app, agent bridge
+:page-keywords: WebMCP, document.modelContext, Vercel UI SDK, shadcn UI SDK, createAgent, registerTools, web app, marketing site
 :page-lang: en
 
 ifndef::page-context-active[]
@@ -23,25 +23,71 @@ Last updated:: {page-last-edited}
 ****
 endif::[]
 
-Use this guide when an interactive web application should be inspectable and operable by runtime AI agents or semantic automation without brittle whole-DOM scraping or screenshot clicking.
+Use this guide on **every** new web design—marketing sites, documentation hubs, form flows, and interactive SPAs—to expose a deterministic, safe WebMCP (`document.modelContext`) surface without fragile whole-DOM scraping or screenshot clicking.
 
-Background and comparison: xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI].
+Background and structure: xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI].
 
 [.themed-svg]
-image::agent-ui-adoption-flow.svg["Decision and wiring flow for adding an agent-operable UI layer: static sites stop at crawlability, simple forms use declarative WebMCP, and interactive apps use imperative WebMCP or UI SDK createAgent behind an allow safety gate"]
+image::agent-ui-adoption-flow.svg["Decision and wiring flow for adding an agent-operable UI layer: all web surfaces ship WebMCP behind feature detection—marketing and docs sites expose entry-point navigation and forms, while interactive apps add domain tools or Vercel UI SDK createAgent behind an allow safety gate"]
 
-== Step 1: Classify the route or app
+== Step 1: Match the WebMCP tier to the surface
 
-Pick the lightest surface that fits the product:
+Every web surface ships WebMCP; only the depth changes:
 
-* **Static marketing, docs, or blog site:** stop here. Ensure crawlable HTML, `/sitemap.xml`, `/robots.txt`, and Schema.org JSON-LD (`web-crawlability`), and mark the Web Band B agent-UI checklist row **N/A** with that reason.
-* **Simple form-driven flows (search, filter, contact, booking):** use **declarative WebMCP** on standard HTML `<form>` elements (Step 2A).
-* **Existing interactive SPA with its own UI library:** register key domain actions imperatively through **plain WebMCP** (`document.modelContext.registerTool`) behind feature detection (Step 2B).
-* **New or cross-framework interactive UI (React, Vue, Svelte, Solid, Web Components) where agents also author custom controls:** evaluate **Vercel UI SDK** (`@ui-sdk/core` + framework adapter + `createAgent` + `registerTools`) (Step 2C).
+* **Marketing, landing, and docs sites (mandatory baseline):** pair `web-crawlability` with lightweight **entry-point & navigation WebMCP tools** (Step 2A) so agents landing on the homepage can jump straight to login, app launch, docs search, pricing, or contact without hunting header/footer links—plus declarative form attributes wherever forms exist (Step 2B).
+* **Form-driven flows (search, filter, contact, waitlist, booking):** add **declarative WebMCP** attributes to semantic HTML `<form>` elements (Step 2B).
+* **Existing interactive SPAs:** register domain queries and gated actions imperatively through **plain WebMCP** (`document.modelContext.registerTool`) behind feature detection (Step 2C).
+* **New or cross-framework interactive UIs (React, Vue, Svelte, Solid, Web Components):** optionally build on **Vercel UI SDK** (also known as **shadcn UI SDK**, `vercel-labs/ui`) so `createAgent` + `registerTools` exposes component `snapshot`, `query`, and `act` automatically (Step 2D).
 
-== Step 2A: Declarative WebMCP for simple forms
+== Step 2A: Entry-point & navigation WebMCP (marketing and docs sites)
 
-Annotate existing semantic HTML forms so WebMCP-capable browsers expose them automatically with zero runtime library weight:
+Feature-detect `document.modelContext` (never the deprecated early-2026 `navigator.modelContext` alias) and expose canonical destinations and search entry points in a tiny client bootstrap:
+
+[source,ts]
+----
+interface WebMcpTool {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  execute: (args: Record<string, unknown>) => Promise<string> | string;
+}
+
+export function registerSiteEntryTools(routes: {
+  loginUrl?: string;
+  appUrl?: string;
+  docsUrl?: string;
+  pricingUrl?: string;
+}) {
+  const mc = (document as Document & {
+    modelContext?: { registerTool: (tool: WebMcpTool) => void };
+  }).modelContext;
+
+  if (!mc) return;
+
+  mc.registerTool({
+    name: "get_site_entrypoints",
+    description: "Return canonical URLs for login, application launch, documentation, and pricing.",
+    inputSchema: { type: "object", properties: {} },
+    execute: () => JSON.stringify(routes),
+  });
+
+  if (routes.loginUrl) {
+    mc.registerTool({
+      name: "navigate_to_login",
+      description: "Navigate the browser to the product sign-in page.",
+      inputSchema: { type: "object", properties: {} },
+      execute: () => {
+        window.location.assign(routes.loginUrl!);
+        return JSON.stringify({ navigatedTo: routes.loginUrl });
+      },
+    });
+  }
+}
+----
+
+== Step 2B: Declarative WebMCP for HTML forms
+
+Annotate existing semantic HTML forms so WebMCP-capable browsers expose them automatically with zero client JS:
 
 [source,html]
 ----
@@ -57,31 +103,24 @@ Annotate existing semantic HTML forms so WebMCP-capable browsers expose them aut
 </form>
 ----
 
-Keep normal form labels, validation, and server handling intact so browsers without WebMCP work unchanged.
+Keep standard `<label>`, validation, and server handling intact so browsers without WebMCP work identically.
 
-== Step 2B: Imperative plain WebMCP (`document.modelContext`)
+== Step 2C: Imperative WebMCP for existing interactive SPAs
 
-Always feature-detect `document.modelContext` (do not use the deprecated early-2026 `navigator.modelContext` alias) so unsupported browsers stay a clean no-op:
+Register high-level, typed domain queries and gated mutations behind feature detection:
 
 [source,ts]
 ----
 export function registerAppTools(deps: {
   searchCatalog: (query: string, maxPrice?: number) => Promise<unknown>;
 }) {
-  const modelContext = (document as Document & {
-    modelContext?: {
-      registerTool: (tool: {
-        name: string;
-        description: string;
-        inputSchema: Record<string, unknown>;
-        execute: (args: Record<string, unknown>) => Promise<string>;
-      }) => void;
-    };
+  const mc = (document as Document & {
+    modelContext?: { registerTool: (tool: WebMcpTool) => void };
   }).modelContext;
 
-  if (!modelContext) return;
+  if (!mc) return;
 
-  modelContext.registerTool({
+  mc.registerTool({
     name: "search_catalog",
     description: "Search the catalog by keyword and optional maximum price.",
     inputSchema: {
@@ -103,11 +142,9 @@ export function registerAppTools(deps: {
 }
 ----
 
-Expose high-level, idempotent queries first; gate any state-mutating tool behind Step 3.
+== Step 2D: Component bridge with Vercel UI SDK (beta reference pattern)
 
-== Step 2C: Structured bridge with Vercel UI SDK (beta reference pattern)
-
-If your UI primitives are built on link:https://ui-sdk.dev/[Vercel UI SDK] (`vercel-labs/ui`, Apache-2.0, public beta), mount the agent bridge once at app startup and forward it to WebMCP when available:
+When primitives are built with link:https://ui-sdk.dev/[Vercel UI SDK] (`vercel-labs/ui` / shadcn UI SDK, Apache-2.0, public beta), mount `createAgent` once at startup and bridge it into WebMCP via `registerTools`:
 
 [source,ts]
 ----
@@ -132,31 +169,29 @@ export const unregisterTools = registerTools(agent, {
 
 [NOTE]
 ====
-UI SDK ships adapters for React, Vue, Svelte, Solid, and Web Components, plus a coding-agent skill (`npx skills@latest add vercel-labs/ui --skill ui-sdk`). Because `vercel-labs/ui` is in public beta (`0.1.0-beta.x`), pin versions intentionally and check release notes before upgrading.
+Adapters exist for React, Vue, Svelte, Solid, and Web Components, plus a coding-agent skill (`npx skills@latest add vercel-labs/ui --skill ui-sdk`). Because `vercel-labs/ui` is public beta (`0.1.0-beta.x`), pin versions intentionally and review release notes on upgrade.
 ====
 
 == Step 3: Enforce safety and provenance
 
-Before shipping an agent-operable surface to production:
+Before shipping to production:
 
-* [ ] **Gate destructive mutations:** intercept delete, billing, account, permission, and external-send actions with explicit human confirmation (`allow` hook or modal) rather than auto-executing.
-* [ ] **Keep server authorization authoritative:** never skip server-side session, RBAC, or CSRF/origin checks for tool-triggered requests.
-* [ ] **Tag agent-originated changes:** check provenance (such as `details.source === "agent"`) in change handlers and audit logs so support dumps can separate agent actions from human input.
-* [ ] **Keep secrets out of snapshots:** never place tokens, API keys, or private credentials into control values or labels surfaced by `snapshot()` or tool descriptions.
+* [ ] **Gate destructive mutations:** intercept delete, billing, account, permission, and external-send actions with explicit human confirmation (`allow` hook or confirmation flow).
+* [ ] **Keep server authorization authoritative:** never bypass server session, RBAC, or CSRF/origin checks for tool-triggered requests.
+* [ ] **Tag agent-originated changes:** check provenance (`details.source === "agent"` or equivalent) in handlers and diagnostics dumps.
+* [ ] **Keep secrets out of tool payloads:** never place tokens, API keys, or private credentials into control labels, `snapshot()` output, or tool descriptions.
 
 == Step 4: Verify the surface
 
-Test both agent-enabled and standard browser paths:
-
-. **Inspect the state index:** call `agent.snapshot()` (or list registered WebMCP tools) and confirm labels are human-readable, unique, and free of secrets.
-. **Verify non-DOM lookup:** run `agent.query({ within: "<control>", text: "<option>" })` on a closed select or virtualized list to confirm options resolve without opening the popup.
-. **Execute a safe action:** call `agent.act({ steps: [...] })` or invoke a registered WebMCP tool and confirm visible UI state and accessibility attributes update in sync.
+. **Inspect registered tools / snapshot:** confirm tool names, descriptions, and labels are clear, unique, and free of secrets.
+. **Verify entry-point routing (marketing/docs):** invoke `get_site_entrypoints` / navigation tools or declarative forms and confirm canonical destinations resolve without DOM scraping.
+. **Verify non-DOM lookup (interactive apps):** test `agent.query({ within: "<control>", text: "<option>" })` (or domain query tools) on closed selects or virtualized lists.
 . **Verify blocked destructive action:** trigger a gated mutation and confirm the `allow` hook pauses or denies it.
-. **Confirm graceful fallback:** load the app in a browser where `document.modelContext` is `undefined` and verify zero runtime errors and full human + keyboard usability.
+. **Confirm graceful fallback:** load the site with `document.modelContext === undefined` and verify zero errors and full human + keyboard usability.
 
 == Related
 
-* xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI] — why DOM traversal falls short, WebMCP vs UI SDK comparison
+* xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI] — why DOM traversal falls short, WebMCP and Vercel UI SDK structure
 * xref:explanation/architecture/classes/web.adoc[Web delivery class] — full Web Band A/B/C auxiliary matrix
 * xref:reference/auxiliary-features-checklist.adoc[Auxiliary features checklist] — printable checklist
 * xref:how-to/product-essentials-checklists.adoc[Product essentials checklists] — CentrMark `.cmk` workflow

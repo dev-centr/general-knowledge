@@ -1,16 +1,16 @@
 = Agent-operable web UI
-:description: Reference for the semantic UI state and action abstraction layer (WebMCP document.modelContext and behavior-first bridges such as Vercel UI SDK) that lets AI agents inspect and operate web apps without whole-DOM traversal or screenshot scraping.
+:description: Reference for the mandatory WebMCP (document.modelContext) and semantic UI state/action layer across marketing sites, docs hubs, and interactive web apps, with Vercel UI SDK (shadcn UI SDK) as a concrete behavior-first implementation.
 :page-audience: Web developers, frontend architects, and AI coding agents
-:page-usage-context: Reference on the general-knowledge hub — evaluate when and how to add a structured agent surface to interactive web apps alongside crawlability and accessibility
+:page-usage-context: Reference on the general-knowledge hub — define and wire the agent-operable WebMCP layer across all Dev-Centr web designs alongside crawlability and accessibility
 :page-orig-author: Ryan Johnson
 :page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini 4 Neon
-:page-last-edited: 2026-11-24
+:page-last-edited: 2026-12-01
 :page-created: 2026-11-24
 :page-published: 2026-11-24
 :page-diataxis: reference
 :page-doc-type: reference
 :page-status: published
-:page-keywords: WebMCP, document.modelContext, UI SDK, vercel-labs/ui, shadcn, agent bridge, headless UI, web stack
+:page-keywords: WebMCP, document.modelContext, Vercel UI SDK, shadcn UI SDK, vercel-labs/ui, agent bridge, headless UI, web stack
 :page-lang: en
 
 ifndef::page-context-active[]
@@ -23,50 +23,47 @@ Last updated:: {page-last-edited}
 ****
 endif::[]
 
-Modern web applications now serve **three** runtime audiences from one UI codebase:
+Web sites and applications serve **three** runtime audiences from one codebase:
 
 * **Humans** via the visual DOM and CSS
 * **Assistive technology** via ARIA attributes and the accessibility tree
-* **AI agents and deterministic automation** via a **semantic state and action surface** (a flat, typed index of active controls, their current state, and their legal actions)
+* **AI agents and deterministic automation** via a **semantic state, navigation, and action surface** (WebMCP `document.modelContext`, optionally backed by a component-level agent bridge)
 
-This page defines that third abstraction layer, explains why raw DOM or accessibility-tree traversal is not enough for interactive apps, and compares **WebMCP** (`document.modelContext`) and **Vercel UI SDK** (`vercel-labs/ui` / `ui-sdk.dev`, co-developed with shadcn) as concrete implementations.
+This surface is a **Web Band A baseline** across all new web designs—including marketing, landing, and documentation sites—because visitors and agents routinely enter through a marketing page to reach sign-in, launch the app, search docs, inspect pricing, or submit a form.
 
 [.themed-svg]
 image::agent-ui-surface-layers.svg["Three surfaces of an agent-operable web UI: shared UI behaviors emit visual DOM, ARIA accessibility tree, and a gated agent state/action index bridged to WebMCP document.modelContext"]
 
 == Why DOM and accessibility-tree traversal fall short
 
-Agents *can* read the DOM or the accessibility tree, and for simple static pages that is enough.
-For stateful web applications, relying on DOM traversal or screenshot clicking fails in five structural ways:
-
 [cols="1,2,2",options="header"]
 |===
-| Failure mode | What happens with DOM / A11y traversal | What a semantic UI index changes
+| Failure mode | DOM / A11y traversal | Semantic UI / WebMCP surface
 
 | **Whole-tree reading & token bloat**
-| Real apps contain thousands of layout wrappers, portals, and chrome nodes; reading or diffing the whole tree every turn wastes context and latency.
-| `snapshot()` emits a compact flat registry of mounted interactive controls (`ref`, `component`, `label`, `value`, `actions`).
+| Real pages contain hundreds to thousands of layout wrappers, nav chrome, and portals; serializing or diffing the tree every turn burns context and latency.
+| Registered tools and `snapshot()` expose a compact flat index of destinations, controls (`ref`, `component`, `label`, `value`), and callable actions.
 
 | **Invisible closed or virtualized state**
-| Closed dropdowns, unmounted popovers, and virtualized lists do not exist in the DOM until clicked and scrolled — forcing multi-turn open → re-read → scroll recursion.
-| `query()` searches options and state directly inside a control without opening portals or walking unrendered subtrees.
+| Closed selects, collapsed popovers, and virtualized tables are unmounted until clicked and scrolled—forcing multi-turn open → re-read → scroll loops.
+| `query()` searches options and state directly without opening portals or walking unrendered subtrees.
 
 | **Imperative gesture fragility**
-| Synthesizing mouse coordinates, hover states, focus moves, and keystrokes breaks on CSS animations, z-index overlays, and refactors.
-| `act()` invokes the component's typed state machine API directly (`setValue`, `clear`, `toggle`, `reorder`).
+| Synthesizing clicks, hovers, focus moves, and keystrokes breaks on animations, overlays, header collapses, and CSS refactors.
+| `act()` and `registerTool` invoke typed state and navigation handlers directly.
 
-| **Missing action contract**
-| The DOM shows what nodes exist *now*, not what legal transitions or argument schemas a widget accepts.
-| Controls advertise explicit callable actions and typed schemas (or WebMCP `inputSchema`).
+| **Ambiguous entry points on landing pages**
+| On marketing sites, login, app launch, docs, and pricing links are scattered across hero CTAs, sticky headers, menus, and footers.
+| Entry-point WebMCP tools advertise canonical destinations and forms explicitly (`navigate_to_login`, `open_app`, `search_docs`, `contact_sales`).
 
 | **No safety or provenance boundary**
-| A synthetic click looks identical to a human click; the app cannot gate destructive agent mutations or audit them separately.
-| An `allow` hook can approve, confirm, or deny steps, and handlers can inspect provenance (such as `details.source === "agent"`).
+| Synthetic clicks look identical to human input; the app cannot gate destructive agent mutations or audit them separately.
+| `allow` hooks approve, confirm, or block steps, and handlers inspect provenance (`details.source === "agent"`).
 |===
 
 == Position in the essential web stack
 
-Treat the agent-operable UI surface as a **complementary layer**, not a replacement for crawlability or accessibility:
+All three surfaces are complementary baselines:
 
 [cols="1,2,2",options="header"]
 |===
@@ -74,56 +71,62 @@ Treat the agent-operable UI surface as a **complementary layer**, not a replacem
 
 | **Public web crawlability**
 | Search crawlers and non-JS fetchers reading *content* routes (SSG/SSR HTML, `/sitemap.xml`, `/robots.txt`, Schema.org JSON-LD).
-| Required for public content sites — see `web-crawlability` skill and xref:explanation/what-seo-does-for-a-public-website.adoc[SEO explanation].
+| Required for all public sites — skill `web-crawlability` and xref:explanation/what-seo-does-for-a-public-website.adoc[SEO explanation].
+
+| **Agent-operable UI surface (WebMCP)**
+| Runtime AI agents, browser assistants, and semantic E2E tests discovering destinations, submitting forms, inspecting state, and invoking gated actions.
+| **Band A (mandatory)** in xref:explanation/architecture/classes/web.adoc[Web delivery class] across all web designs: entry-point/navigation + declarative form tools on marketing/docs sites; full state/action tools on interactive apps.
 
 | **Accessibility baseline**
 | Keyboard users and screen readers operating UI controls (focus order, ARIA roles/states, contrast).
 | Band B in xref:explanation/architecture/classes/web.adoc[Web delivery class].
-
-| **Agent-operable UI surface**
-| Runtime AI agents, browser assistants, and semantic E2E tests inspecting state and invoking typed UI actions safely.
-| **Band B** for interactive web apps in xref:explanation/architecture/classes/web.adoc[Web delivery class] (mark N/A with reason on static/brochure sites).
 |===
 
 [IMPORTANT]
 ====
-**Adopt the abstraction layer, not a single beta dependency.**
-Both the W3C **WebMCP** API and **Vercel UI SDK** are evolving (experimental/beta as of late 2026). Feature-detect `document.modelContext`, keep domain logic decoupled from any one UI kit, and treat UI SDK as a concrete reference implementation rather than a mandatory lock-in.
+**WebMCP is the mandatory contract; UI libraries stay swappable.**
+Feature-detect `document.modelContext` everywhere so unsupported browsers degrade cleanly. Pair plain WebMCP with any existing framework or site generator, and treat beta behavior libraries such as **Vercel UI SDK** as optional implementations of the component-bridge layer rather than a single-vendor lock-in.
 ====
 
-== Concrete implementations
+== Implementations and ecosystem structure
 
 === WebMCP (`document.modelContext`)
 
-**WebMCP** (Web Model Context Protocol) is an experimental browser API incubated in the W3C Web Machine Learning Community Group (with Chromium Origin Trials and experimental flags).
+**WebMCP** (Web Model Context Protocol) is an experimental browser API incubated in the W3C Web Machine Learning Community Group (available via Chromium Origin Trials and experimental flags).
 It provides two registration paths directly in the browser:
 
-* **Imperative API:** `document.modelContext.registerTool({ name, description, inputSchema, execute })` for stateful SPA logic and custom workflows.
-* **Declarative API:** Standard HTML `<form>` elements annotated with `toolname` and `tooldescription` attributes so simple form actions surface automatically as agent-callable tools.
+* **Imperative API:** `document.modelContext.registerTool({ name, description, inputSchema, execute })` for navigation entry points, SPA state queries, and domain workflows.
+* **Declarative API:** Standard HTML `<form>` elements annotated with `toolname` and `tooldescription` attributes so form submissions surface automatically as agent-callable tools.
 
 Namespace note::
-Early 2026 Chromium previews exposed `navigator.modelContext`. Mid-2026 W3C drafts moved the registry to **`document.modelContext`** because tools are scoped to a document rather than the whole browser. Always target `document.modelContext` behind feature detection.
+Early 2026 Chromium previews exposed `navigator.modelContext`. Mid-2026 W3C drafts moved the registry to **`document.modelContext`** so tools are scoped to each document rather than the global browser. Always target `document.modelContext` behind feature detection.
 
-=== Vercel UI SDK (`vercel-labs/ui`)
+=== Vercel UI SDK (also known as shadcn UI SDK)
 
-link:https://ui-sdk.dev/[**UI SDK**] (link:https://github.com/vercel-labs/ui[`vercel-labs/ui`], **Apache-2.0**, public beta `0.1.0-beta.x`, co-developed by Vercel Labs and shadcn) couples two layers that are usually maintained separately:
+link:https://ui-sdk.dev/[**Vercel UI SDK**] (link:https://github.com/vercel-labs/ui[`vercel-labs/ui`], **Apache-2.0**, public beta `0.1.0-beta.x`) is co-developed by **Vercel Labs** and **shadcn**, and sits one layer below `shadcn/ui`:
 
-. **Authoring / behavior layer (agents as builders):**
-+
-`@ui-sdk/core` provides 50+ atomic, framework-agnostic interaction behaviors (`createPopup`, `createRovingFocus`, `createTypeahead`, `createSelection`, `createReorder`, and more).
-A single `definePrimitive` declaration combines reactive state, public action methods, and structural slots, and thin framework adapters (`@ui-sdk/react`, Vue, Svelte, Solid, Web Components) render them via `createParts`.
-Because accessibility, focus recovery, and keyboard navigation live inside tested behaviors—and ship with an agent skill pack (`npx skills@latest add vercel-labs/ui --skill ui-sdk`)—coding agents compose custom controls without reinventing ARIA wiring.
+[cols="1,2,2",options="header"]
+|===
+| Layer | Package / project | Role
 
-. **Runtime agent bridge (agents as operators):**
-+
-Framework agent adapters (such as `@ui-sdk/react/agent`) expose `createAgent()` with three structured primitives:
-+
-* **`snapshot()`** — returns mounted components, their `ref` / `label`, typed state, and exposed actions.
-* **`query()`** — searches components or lazy/closed child options (such as items inside a `Select` or `Combobox`) by text or label.
-* **`act()`** — runs structured action steps directly against component APIs, guarded by an `allow` interception hook and `details.source === "agent"` provenance.
-* **`registerTools(agent, ...)`** — bridges the same registry onto **WebMCP** (`document.modelContext`) automatically when the browser supports it.
+| **Styled component registry**
+| `shadcn/ui`
+| Copy-in styled components owned in your repo (human & agent authoring kit)
 
-== Comparison with headless UI libraries
+| **Behavior primitives**
+| `@ui-sdk/core` (`vercel-labs/ui`)
+| 50+ atomic, framework-agnostic interaction behaviors (`createPopup`, `createRovingFocus`, `createTypeahead`, `createSelection`, `createReorder`) composed via `definePrimitive`
+
+| **Framework adapters**
+| `@ui-sdk/react`, Vue, Svelte, Solid, Web Components
+| Thin `createParts` bindings rendering the same primitives across frameworks (with coding-agent skill `npx skills@latest add vercel-labs/ui --skill ui-sdk`)
+
+| **Runtime agent bridge**
+| `@ui-sdk/<framework>/agent`
+| `createAgent()` (`snapshot`, `query`, `act`, `allow`, `details.source === "agent"`) + `registerTools()` automatic **WebMCP** (`document.modelContext`) publisher
+|===
+
+=== Comparison with headless UI libraries
 
 [cols="1,2,2,2",options="header"]
 |===
@@ -132,7 +135,7 @@ Framework agent adapters (such as `@ui-sdk/react/agent`) expose `createAgent()` 
 | **Layer**
 | Styled copy-in component kit and registry
 | Complete headless components (Radix/Base UI) or per-widget state machines (Zag.js)
-| Atomic interaction behaviors (`@ui-sdk/core`) + primitive compiler (`definePrimitive`)
+| Atomic interaction behaviors (`@ui-sdk/core`) + primitive definition (`definePrimitive`)
 
 | **Framework scope**
 | Primarily React (community ports for others)
@@ -140,29 +143,29 @@ Framework agent adapters (such as `@ui-sdk/react/agent`) expose `createAgent()` 
 | React, Vue, Svelte, Solid, and Web Components from one primitive definition
 
 | **Runtime agent surface**
-| Standard DOM / ARIA only
-| Standard DOM / ARIA only
+| Standard DOM / ARIA only (add plain WebMCP separately)
+| Standard DOM / ARIA only (add plain WebMCP separately)
 | Built-in agent bridge (`snapshot`, `query`, `act`, `allow`) + WebMCP `registerTools`
 
 | **Maturity (late 2026)**
 | Mature, widely deployed
 | Mature
-| Public beta (`0.1.0-beta.x`, Apache-2.0) — evaluate as reference pattern; pin carefully
+| Public beta (`0.1.0-beta.x`, Apache-2.0) — reference implementation; pin versions carefully
 |===
 
 == Security and safety boundaries
 
-An agent-operable UI surface makes legitimate automation cleaner, but it does **not** weaken the browser security model:
+An agent-operable UI surface makes legitimate automation deterministic without relaxing browser security:
 
-* **Never rely on client-side agent gates for authorization.** Server endpoints must enforce authentication, RBAC, and tenant boundaries identically whether a request originates from a human click or an agent call.
-* **Gate destructive and external-effect actions.** Require explicit confirmation (via `allow` hooks or UI confirmation flows) before delete, billing, permission-change, or external-send actions execute.
-* **Record provenance.** Distinguish agent-initiated state transitions (`details.source === "agent"` or equivalent audit tags) in client telemetry and diagnostics dumps.
-* **Beware indirect prompt injection.** Tool outputs and component labels returned through `snapshot()` / `query()` can contain untrusted user-generated text; keep sensitive secrets out of rendered labels and tool payloads.
+* **Server authorization stays authoritative.** Enforce authentication, RBAC, CSRF/origin checks, and tenant boundaries on the server identically for human and agent requests.
+* **Gate destructive and external-effect actions.** Intercept delete, billing, permission-change, account, and external-send actions behind explicit confirmation (`allow` hook or confirmation flow).
+* **Record provenance.** Distinguish agent-initiated state transitions (`details.source === "agent"` or equivalent audit metadata) in telemetry and diagnostics dumps.
+* **Guard against indirect prompt injection.** Labels and tool outputs returned via `snapshot()` / `query()` may include user-generated text; keep tokens, credentials, and private secrets out of labels and tool payloads.
 
 == Related
 
-* xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app] — step-by-step adoption paths (plain WebMCP and UI SDK)
-* xref:explanation/architecture/classes/web.adoc[Web delivery class] — Band A/B/C matrix for browser-delivered apps
-* xref:reference/auxiliary-features-checklist.adoc[Auxiliary features checklist] — printable checklist including the Web Band B item
-* xref:reference/recommended-tools.adoc[Recommended tools] — watch/reference status for UI SDK
+* xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app] — progressive wiring guide across marketing sites, forms, SPAs, and Vercel UI SDK
+* xref:explanation/architecture/classes/web.adoc[Web delivery class] — Band A/B/C matrix for browser-delivered products
+* xref:reference/auxiliary-features-checklist.adoc[Auxiliary features checklist] — printable checklist including the Web Band A WebMCP item
+* xref:reference/recommended-tools.adoc[Recommended tools] — Vercel UI SDK (shadcn UI SDK) reference entry
 * xref:explanation/architecture/ui-heavy-web-apps.adoc[UI-heavy web applications] — dense SPA architecture and DOM-vs-canvas boundaries

@@ -3,29 +3,29 @@ title: Choosing and wiring an agent-operable web UI layer
 ---
 flowchart TB
   accTitle: Choosing and wiring an agent-operable web UI layer
-  accDescr: Classify each route as content-first or interactive. Content routes stop at crawlable HTML, sitemap, and Schema.org JSON-LD. Light forms add declarative WebMCP attributes. Interactive apps feature-detect document.modelContext or wire a structured bridge such as UI SDK createAgent, then guard mutations with allow hooks and server authorization.
-  start["Classify the web surface"]
-  static["Content / brochure / docs route\n(web-crawlability only; mark Band B N/A)"]
-  forms["Light form workflows\nDeclarative WebMCP\n(<form toolname tooldescription>)"]
+  accDescr: Every web surface ships WebMCP behind feature detection. Marketing and docs sites expose entry-point navigation and search tools plus declarative forms. Existing interactive SPAs add imperative document.modelContext domain tools. New or cross-framework interactive UIs can use a behavior-driven bridge such as Vercel UI SDK. All mutations pass through allow confirmation gates and server authorization.
+  start["All web surfaces (Web Band A baseline)"]
+  mkt["Marketing, landing & docs sites\nweb-crawlability + WebMCP entry-point tools\n(login, app launch, docs search, pricing, contact)"]
+  forms["Form workflows\nDeclarative WebMCP\n(<form toolname tooldescription>)"]
   app["Interactive SPA / SaaS app"]
   plain["Plain WebMCP\ndocument.modelContext.registerTool()"]
-  sdk["Behavior + bridge library\ne.g. UI SDK createAgent() + registerTools()"]
+  sdk["Behavior + bridge library\nVercel UI SDK (shadcn UI SDK)\ncreateAgent() + registerTools()"]
   safety["Safety + provenance\nallow() confirmation on destructive actions\nsource === 'agent' audit + server authz"]
-  verify["Verify\nsnapshot / query / act + no-op fallback\nwhen document.modelContext is absent"]
+  verify["Verify\ntool listing / snapshot / query / act\n+ clean no-op when document.modelContext absent"]
 
-  start -->|"Static / content-first"| static
-  start -->|"Simple forms"| forms
-  start -->|"Dense interactive state"| app
+  start -->|"Marketing / docs / static"| mkt
+  start -->|"Forms"| forms
+  start -->|"Interactive app"| app
   app -->|"Existing UI kit"| plain
   app -->|"New or cross-framework primitives"| sdk
+  mkt --> safety
   forms --> safety
   plain --> safety
   sdk --> safety
   safety --> verify
 
   class start success
-  class static primary
-  class forms,app,plain,sdk secondary
+  class mkt,forms,app,plain,sdk secondary
   class safety warning
   class verify primary
   classDef primary fill:#ffffff,stroke:#2c2c2c,color:#1a1a1a,stroke-width:2px
