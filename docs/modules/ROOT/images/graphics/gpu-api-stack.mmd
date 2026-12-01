@@ -1,0 +1,22 @@
+---
+title: Layers between a program and the GPU
+---
+flowchart TB
+  app["Your program"]
+  translator["Translator such as ANGLE, wgpu, HIP, or FFmpeg"]
+  api["API such as WebGL, Vulkan, CUDA, or VA-API"]
+  driver["Vendor driver"]
+  gpu["GPU"]
+  app --> translator --> api --> driver --> gpu
+  class app primary
+  class translator secondary
+  class api success
+  class driver warning
+  class gpu primary
+  accTitle: Layers between a program and the GPU
+  accDescr: A program often calls a translator, which calls an API, which calls a vendor driver, which drives the GPU.
+  classDef primary fill:#ffffff,stroke:#2c2c2c,color:#1a1a1a,stroke-width:2px
+  classDef secondary fill:#e8f0ea,stroke:#1f3a2e,color:#1a1a1a,stroke-width:2px
+  classDef warning fill:#f7f3e8,stroke:#6b5a3e,color:#1a1a1a,stroke-width:2px
+  classDef success fill:#1f3a2e,stroke:#1f3a2e,color:#f7f3e8,stroke-width:2px
+  classDef danger fill:#f6e8e6,stroke:#7a3a32,color:#1a1a1a,stroke-width:2px

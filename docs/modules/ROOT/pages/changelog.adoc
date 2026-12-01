@@ -4,6 +4,11 @@
 
 == 2026-12-01
 
+=== GPU API map
+
+* Explanation, lookup, tutorial, and how-tos for how CUDA, ROCm, Vulkan, WebGL, WebGPU, and VA-API relate. Start at xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+* Detail: xref:changelog-details/2026-12-01 - gpu-api-map.adoc[GPU API map].
+
 === Access guides drop the GitHub OAuth app
 
 * Member-only static sites sign GitHub and GitLab readers in through Private Docs Login. The how-to and the explanation no longer describe a per-team GitHub OAuth app.

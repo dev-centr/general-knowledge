@@ -1,0 +1,284 @@
+= GPU API lookup
+:description: Lookup tables for GPU draw, compute, and video APIs, the shading languages they use, and the translators that sit between them.
+:page-audience: Developers
+:page-usage-context: Reference on the docs hub. Use beside One GPU, several APIs when you need a name, a language, or a translator.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: GPU, CUDA, ROCm, Vulkan, WebGL, WebGPU, VA-API, SPIR-V, WGSL
+:page-doc-type: reference
+
+Look up a name here after you know which job you have.
+The map is xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+Commands that print what this machine actually installed are xref:how-to/see-which-gpu-apis-this-machine-has.adoc[See which GPU APIs this machine has].
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+[.themed-svg]
+image::graphics/gpu-api-stack.svg[alt="A program calls a translator, then an API, then a vendor driver, then the GPU"]
+
+== Jobs
+
+[cols="1,2,2",options="header"]
+|===
+|Job
+|What finishes
+|APIs that do this job
+
+|Draw
+|A frame of pixels
+|OpenGL, OpenGL ES, WebGL, WebGL 2, Vulkan graphics, Direct3D 11, Direct3D 12, Metal, WebGPU render pass
+
+|Compute
+|A buffer of results
+|CUDA, HIP / ROCm, OpenCL, SYCL, Vulkan compute, Direct3D 12 compute, Metal compute, WebGPU compute
+
+|Video
+|A decoded or encoded picture
+|VA-API, VDPAU, NVDEC, NVENC, AMF, VideoToolbox, Media Foundation, Vulkan Video, WebCodecs
+|===
+
+== Draw and explicit GPU APIs
+
+[cols="1,1,1,2",options="header"]
+|===
+|Name
+|Where it runs
+|Shading language
+|What to remember
+
+|OpenGL
+|Desktop drivers
+|GLSL
+|Stateful. Bind, set, draw. Mesa can implement it on Vulkan through Zink.
+
+|OpenGL ES
+|Phones, and as the base of WebGL
+|GLSL ES
+|ES 2.0 and ES 3.0 draw. ES 3.1 added compute shaders. WebGL did not take that step.
+
+|WebGL
+|Browser canvas
+|GLSL ES
+|WebGL 1 is ES 2.0. WebGL 2 is ES 3.0. No compute shader. Browsers usually implement it with ANGLE.
+
+|WebGPU
+|Browser, and native wgpu
+|WGSL
+|Draw and compute. Chrome uses Dawn. Firefox and native Rust use wgpu. Both target D3D12, Metal, or Vulkan.
+
+|Vulkan
+|Windows, Linux, Android, Apple via a translator
+|SPIR-V, usually from GLSL or HLSL
+|Explicit command buffers. Graphics, compute, and (by extension) video. Needs a window-system surface to present.
+
+|Direct3D 11
+|Windows
+|HLSL
+|The Windows API ANGLE often targets for WebGL.
+
+|Direct3D 12
+|Windows
+|HLSL
+|Explicit, in the same generation as Vulkan. Dawn and wgpu target it.
+
+|Metal
+|Apple
+|MSL
+|Apple's explicit API. MoltenVK and the WebGPU implementations translate onto it.
+|===
+
+== Compute platforms
+
+[cols="1,1,2",options="header"]
+|===
+|Name
+|Hardware
+|What to remember
+
+|CUDA
+|NVIDIA, including Jetson
+|Language, `nvcc`, runtime, and libraries. A CUDA binary does not run on AMD or Intel GPUs.
+
+|ROCm
+|AMD, first-class on Linux
+|The platform under HIP: runtime and libraries. Confirm Windows with `rocminfo` on that machine.
+
+|HIP
+|AMD through ROCm, NVIDIA through HIP's NVIDIA target
+|CUDA-shaped source. `hipcc` compiles it. A CUDA file becomes HIP with a source translation, not by renaming the binary.
+
+|OpenCL
+|Whichever driver still ships it
+|Khronos compute API. Older than Vulkan compute. Still a compute API, not a triangle API.
+
+|SYCL / oneAPI
+|Intel's model, with other backends
+|C++ kernel model over several devices. A library choice, not a window system.
+
+|Compute shader
+|The graphics API's own queue
+|Vulkan, D3D12, Metal, and WebGPU. You get a dispatch. You do not get cuBLAS or rocBLAS unless you bring them yourself.
+|===
+
+== Video
+
+[cols="1,1,2",options="header"]
+|===
+|Name
+|Where it shows up
+|What to remember
+
+|VA-API
+|Linux, `libva`
+|Intel media driver and Mesa AMD. FFmpeg and mpv call it. `vainfo` lists profiles.
+
+|VDPAU
+|Older NVIDIA Linux stacks
+|Presentation and decode API from the years before NVDEC was the usual NVIDIA path.
+
+|NVDEC / NVENC
+|NVIDIA
+|Vendor decode and encode SDK. Separate from CUDA even though the same company ships both.
+
+|AMF
+|AMD on Windows, and some Linux paths
+|AMD Media Framework. The AMD-shaped counterpart to NVENC for applications that speak it.
+
+|VideoToolbox
+|Apple
+|Decode and encode on Apple GPUs and media engines.
+
+|Media Foundation
+|Windows
+|The usual Windows playback and transcode entry.
+
+|Vulkan Video
+|A Vulkan device that advertises the extensions
+|Decode and encode as Vulkan queues. Newer than VA-API. Opt in; a default player may ignore it.
+
+|WebCodecs
+|Browser
+|Encode and decode, in hardware when the browser has a decoder. Pictures, not shaders.
+|===
+
+== Translators
+
+[.themed-svg]
+image::graphics/gpu-api-translations.svg[alt="WebGL goes through ANGLE, WebGPU through Dawn or wgpu, Vulkan on Apple through MoltenVK, and OpenGL through Zink"]
+
+[cols="1,1,2",options="header"]
+|===
+|You called
+|Translator
+|The driver often sees
+
+|WebGL
+|ANGLE
+|Direct3D 11 on Windows, Metal on Apple, Vulkan or OpenGL elsewhere
+
+|WebGPU
+|Dawn (Chrome) or wgpu (Firefox and native)
+|Direct3D 12, Metal, or Vulkan
+
+|Vulkan on Apple
+|MoltenVK
+|Metal
+
+|OpenGL on a Vulkan driver
+|Zink (Mesa)
+|Vulkan
+
+|Direct3D 9 / 10 / 11 on Linux
+|DXVK
+|Vulkan
+
+|Direct3D 12 on Linux
+|vkd3d-proton
+|Vulkan
+
+|CUDA source on AMD
+|HIP / hipify
+|ROCm. The binary is new. The CUDA cubin is not reused.
+
+|VA-API on NVIDIA Linux
+|nvidia-vaapi-driver, when installed
+|NVDEC. Stock NVIDIA userspace prefers NVDEC directly.
+|===
+
+A guest that wants the browser's GPU has the same shape.
+In https://github.com/pithings/unkernel[unkernel], guest OpenGL is virgl on WebGL 2, guest Vulkan (`kwvk`) is SPIR-V translated to WGSL on WebGPU, and guest VA-API is WebCodecs.
+Node ignores `gl`, `vk`, and `va`.
+
+== Shading languages and intermediate forms
+
+[cols="1,2",options="header"]
+|===
+|Form
+|Who consumes it
+
+|GLSL
+|OpenGL, Vulkan (after `glslang` emits SPIR-V)
+
+|GLSL ES
+|OpenGL ES and WebGL
+
+|HLSL
+|Direct3D. DXC can also emit SPIR-V for Vulkan.
+
+|MSL
+|Metal
+
+|WGSL
+|WebGPU
+
+|SPIR-V
+|Vulkan's shader binary. `kwvk` and similar layers translate it onward to WGSL.
+
+|CUDA C++ / HIP
+|`nvcc` or `hipcc`. These are kernel languages with a runtime, not a stage in the OpenGL pipeline.
+|===
+
+== What a given host can see
+
+[cols="1,1,1,1",options="header"]
+|===
+|Host
+|Draw
+|Compute
+|Video
+
+|Browser page
+|WebGL, WebGPU
+|WebGPU
+|WebCodecs
+
+|Node
+|None of the browser APIs
+|None of the browser APIs
+|None of the browser APIs
+
+|Windows native
+|D3D11, D3D12, Vulkan, OpenGL
+|Those, plus CUDA on NVIDIA
+|Media Foundation, vendor SDKs, Vulkan Video
+
+|Linux native
+|Vulkan, OpenGL
+|Those, plus CUDA or ROCm when the vendor stack is installed
+|VA-API, NVDEC, Vulkan Video
+
+|Apple native
+|Metal
+|Metal, and Vulkan only through a translator
+|VideoToolbox
+|===

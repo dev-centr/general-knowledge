@@ -53,6 +53,9 @@ const sources = [
   'agent-ui-surface-layers',
   'agent-ui-adoption-flow',
   'windows-path-truncation-flow',
+  'graphics/gpu-api-jobs',
+  'graphics/gpu-api-stack',
+  'graphics/gpu-api-translations',
 ];
 
 const diagramOption = process.argv.indexOf('--diagram');

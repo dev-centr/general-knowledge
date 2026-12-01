@@ -1,0 +1,222 @@
+= One GPU, several APIs
+:description: How CUDA, ROCm, Vulkan, WebGL, WebGPU, and VA-API divide the work of one graphics card into draw, compute, and video, and where the translators sit.
+:page-audience: Developers
+:page-usage-context: Explanation on the docs hub. Read this before the GPU API lookup or the triangle tutorial.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: GPU, CUDA, ROCm, HIP, Vulkan, WebGL, WebGPU, VA-API, OpenGL, Direct3D, Metal
+:page-doc-type: explanation
+
+A project README says CUDA.
+A browser demo says WebGL.
+A Linux playback command says VA-API.
+Those are three different requests to the same graphics card.
+
+This page is the map of those requests.
+The lookup tables live in xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup].
+The first program you can run in a browser is xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[Draw a triangle, then add on the GPU].
+Desktop UI engines that sit on top of this map are xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines].
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== Name the job before the API
+
+A graphics card does three kinds of work that show up under different product names.
+
+[.themed-svg]
+image::graphics/gpu-api-jobs.svg[alt="Draw a frame, run a calculation, and decode a picture each point at the same GPU"]
+
+*Draw* means take geometry or a 2D scene and produce pixels.
+OpenGL, OpenGL ES, WebGL, Vulkan's graphics pipelines, Direct3D, Metal, and WebGPU's render passes all do this.
+
+*Compute* means run a function across many numbers, with no window required.
+CUDA, ROCm and HIP, OpenCL, and SYCL are built for this.
+The same job also exists as a compute shader inside Vulkan, Direct3D 12, Metal, and WebGPU.
+A compute shader is a program on a graphics API.
+CUDA is a whole platform: a language, a compiler, a runtime, and a library stack (cuBLAS, cuDNN, and the rest) that talks to NVIDIA's driver.
+
+*Video* means decode or encode a compressed picture with fixed-function hardware.
+VA-API, VDPAU, NVDEC, NVENC, AMF, VideoToolbox, Media Foundation, Vulkan Video, and WebCodecs do this.
+They fill frames.
+They do not compile the shader you wrote for a triangle.
+
+"GPU acceleration" is the phrase that hides the split.
+Acceleration of a game, a matrix multiply, and a movie are three installations, three debuggers, and three ways to discover that the card is busy with someone else's job.
+
+== Five layers, even when the README names one
+
+[.themed-svg]
+image::graphics/gpu-api-stack.svg[alt="A program calls a translator, then an API, then a vendor driver, then the GPU"]
+
+You write a program.
+That program often calls a translator (ANGLE, wgpu, Dawn, HIP, FFmpeg) rather than the driver.
+The translator calls an API.
+The API calls a vendor driver (NVIDIA, AMD, Intel, Apple, or a mobile GPU vendor).
+The driver programs the card.
+
+Two consequences follow.
+
+The API in the README is often one layer above the calls the card sees.
+A page that "uses WebGL" on Windows is frequently ANGLE turning OpenGL ES into Direct3D 11.
+Chrome's WebGPU implementation (Dawn) and Firefox's (wgpu) turn WebGPU into Direct3D 12, Metal, or Vulkan.
+On a Mac, a Vulkan app may be MoltenVK turning Vulkan into Metal.
+
+The card has its own memory.
+A buffer you create with CUDA, Vulkan, or WebGPU is an allocation in that memory, copied or mapped across the bus.
+That is a different mechanism from `mmap` in the process.
+Unified-memory machines still expose it as a separate allocation with its own sync rules.
+
+A window is a sixth concern, easy to miss because the triangle appears on screen.
+Vulkan, Direct3D 12, and Metal draw into a swapchain that the window system (Win32, Wayland, X11, AppKit, or a browser canvas) agreed to display.
+The draw API does not open the window by itself.
+
+== Drawing APIs
+
+OpenGL is the old desktop state machine: you bind a texture, you set a matrix, you draw.
+OpenGL ES is the smaller sibling used on phones and, through WebGL, in browsers.
+WebGL 1.0 is OpenGL ES 2.0 in a canvas.
+WebGL 2.0 is OpenGL ES 3.0.
+WebGL 2.0 can draw.
+It has no general compute shader.
+People who need math in WebGL fake it with a fragment shader and a texture, which is why that path feels indirect.
+
+Vulkan, Direct3D 12, and Metal are the explicit generation.
+You record a command buffer, you name the pipeline, you state the memory barrier.
+They can draw and they can dispatch compute.
+Vulkan is the cross-vendor one (Windows, Linux, Android, and Apple through a translator).
+Direct3D 12 is Windows.
+Metal is Apple.
+
+WebGPU is the browser API in that explicit generation, plus a native flavor through wgpu.
+Its shading language is WGSL.
+It can draw and it can dispatch compute.
+It is the successor direction to WebGL, and it is a different API with a different language.
+
+== Compute platforms
+
+CUDA is NVIDIA's compute platform.
+The source is a C++ dialect compiled by `nvcc`.
+The result runs on NVIDIA GPUs, including Jetson boards, because those are NVIDIA parts.
+An AMD or Intel GPU does not run a CUDA binary.
+CUDA can share a buffer with OpenGL, Vulkan, or Direct3D when you ask for interop, and the two contexts still take turns on the card.
+
+ROCm is AMD's compute stack: driver pieces, a runtime, and libraries.
+HIP is the programming model that sits on it and looks like CUDA on purpose.
+`hipcc` compiles HIP for AMD, and it can also target NVIDIA.
+Moving a CUDA file to HIP is a source port (tools such as hipify help).
+It is a normal setup on Linux.
+On Windows, treat it as available only when `rocminfo` on that machine says so.
+
+OpenCL is the older Khronos compute API, still shipped by some drivers.
+SYCL and oneAPI are the Intel-led model that can target several devices from C++.
+Neither one is a triangle API.
+
+When a graphics API grows a compute queue, you get the math without adopting CUDA.
+You also get none of the CUDA libraries.
+A Vulkan compute shader that adds a vector is a small program.
+A cuDNN convolution is a library on the CUDA platform.
+The tutorial's WebGPU add and the CUDA how-to are the same arithmetic on two platforms.
+
+== Video APIs
+
+VA-API (`libva`) is the usual Linux entry point for hardware decode and encode.
+Intel's media driver and Mesa's AMD driver implement it.
+NVIDIA's own path on Linux is NVDEC and NVENC.
+A project called `nvidia-vaapi-driver` adapts VA-API onto that path, so `vainfo` succeeding on an NVIDIA box still means "a translator is present," which is the same pattern as ANGLE.
+VDPAU is the older NVIDIA Linux interface.
+Windows playback usually goes through Media Foundation.
+Apple uses VideoToolbox.
+Vulkan Video is a set of Vulkan extensions for decode and encode, newer than VA-API and not what a default FFmpeg build selects.
+
+WebCodecs is the browser's encode and decode API.
+It can use the same fixed-function hardware.
+It does not take a WGSL shader, and a WebGL canvas does not become a decoder because both words contain "web."
+
+FFmpeg is the program most people actually type.
+It picks one of the backends above.
+`ffmpeg -hwaccel vaapi` is a request for the VA-API job, not for Vulkan.
+
+== Translators are why the logs disagree
+
+[.themed-svg]
+image::graphics/gpu-api-translations.svg[alt="WebGL goes through ANGLE, WebGPU through Dawn or wgpu, Vulkan on Apple through MoltenVK, and OpenGL through Zink"]
+
+A log line that names Vulkan can be true of a program that never called `vkCreateInstance`.
+Zink is Mesa's OpenGL running on Vulkan.
+DXVK runs Direct3D 9, 10, and 11 on Vulkan, which is how a large part of Proton plays Windows games on Linux.
+vkd3d-proton does the same for Direct3D 12.
+
+Read a stack trace from the bottom if you care what the driver saw, and from the top if you care what you must install.
+The install is whichever SDK the top of the stack documents.
+The driver bug is whichever API the bottom submitted.
+
+== A browser, Node, and a guest
+
+In a normal browser you can do all three jobs, through three doors.
+
+* Draw with WebGL or WebGPU.
+* Compute with WebGPU.
+  WebGL 2.0 will not dispatch a compute shader.
+* Decode with WebCodecs.
+
+Node has no WebGL, no WebGPU, and no WebCodecs.
+A test runner that boots a headless Node process and expects `navigator.gpu` is asking for a browser.
+
+A Linux guest can sit in front of those browser doors.
+https://github.com/pithings/unkernel[unkernel] is a current example: the guest's OpenGL goes through Mesa to a WebGL 2 context in the page, the guest's Vulkan device (`kwvk`) turns SPIR-V into WGSL and runs it on the page's WebGPU device (draw and compute, which is how llama.cpp reaches the GPU there), and the guest's VA-API driver hands pictures to WebCodecs.
+Under Node those three switches are ignored.
+The guest still has a CPU and a real Linux memory manager.
+It does not have the page's GPU.
+
+== Pick in this order
+
+. Name the job: draw, compute, or video.
+. Name the machine: a browser, Windows, Linux, or Apple.
+. Then the API is mostly determined.
+
+[cols="1,1,2",options="header"]
+|===
+|Job
+|Machine
+|Start here
+
+|Draw
+|Browser
+|xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[WebGL 2, then WebGPU]
+
+|Compute
+|Browser
+|WebGPU, in that same tutorial
+
+|Compute
+|NVIDIA, any OS it supports
+|xref:how-to/add-two-arrays-with-cuda.adoc[Add two arrays with CUDA]
+
+|Compute
+|AMD on Linux
+|xref:how-to/add-two-arrays-with-hip.adoc[Add two arrays with HIP]
+
+|Draw or compute
+|Native, more than one vendor
+|xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Vulkan], or wgpu if you want the WebGPU shape outside the browser
+
+|Video
+|Linux
+|xref:how-to/decode-one-video-with-va-api.adoc[Decode one video with VA-API]
+
+|Any
+|The machine in front of you
+|xref:how-to/see-which-gpu-apis-this-machine-has.adoc[See which GPU APIs this machine has]
+|===
+
+The essay form of this argument is https://devcentr.org/blog/2026-12-01-your-gpu-is-not-a-single-api[Your GPU is not a single API].

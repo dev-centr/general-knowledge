@@ -1,0 +1,100 @@
+= See which GPU APIs this machine has
+:description: Commands that show whether this machine can draw with Vulkan or OpenGL, compute with CUDA or ROCm, and decode with VA-API.
+:page-audience: Developers
+:page-usage-context: How-to on the docs hub. Run the probes before you pick a GPU test matrix.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: vulkaninfo, nvidia-smi, rocminfo, vainfo, GPU
+:page-doc-type: how-to
+
+You want a list of GPU doors that answer on this computer.
+The meaning of each door is xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== Probe the jobs separately
+
+A missing command means that stack is not installed.
+It does not mean the card is absent.
+`nvidia-smi` can succeed on a machine where `vulkaninfo` is missing, and the reverse is normal on an Intel laptop.
+
+=== Draw and explicit APIs
+
+Install the Vulkan SDK or your distro's `vulkan-tools` package, then:
+
+[source,console]
+----
+vulkaninfo --summary
+----
+
+You want a device name and a driver version.
+`GPU0` with `deviceType = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU` or `DISCRETE_GPU` is a real device.
+`llvmpipe` is software Vulkan.
+Software still answers the API, and it will not represent the card's speed.
+
+On Linux, OpenGL's one-line check is:
+
+[source,console]
+----
+glxinfo -B
+----
+
+Read the renderer string.
+`llvmpipe` or `softpipe` is the CPU.
+A vendor name is the card, possibly through Zink if the string also says Vulkan.
+
+On Windows, `dxdiag` lists the Direct3D adapters.
+WebGL and WebGPU still need a browser: open `chrome://gpu` (or `about:support` in Firefox) and read the WebGL renderer and whether WebGPU is hardware.
+
+=== Compute platforms
+
+[source,console]
+----
+nvidia-smi
+----
+
+A table of NVIDIA GPUs means the CUDA driver is present.
+The CUDA toolkit (`nvcc`) is a separate install.
+`nvidia-smi` without `nvcc` can still run prebuilt CUDA programs and cannot compile the how-to.
+
+[source,console]
+----
+rocminfo
+----
+
+A list of agents with a GPU device means ROCm can see the card.
+This is the usual AMD Linux check.
+If the command is missing, HIP is not available yet, whatever the marketing page said about your GPU generation.
+
+=== Video
+
+On Linux:
+
+[source,console]
+----
+vainfo
+----
+
+A list of VAProfile entries means some process can decode or encode those codecs through VA-API.
+The driver name on the first lines tells you whose implementation answered (Mesa, Intel iHD, or an NVIDIA adapter).
+
+== Write down the triple
+
+Keep three lines for the machine:
+
+* Draw: the `vulkaninfo` device, or "software."
+* Compute: `nvidia-smi`, `rocminfo`, or "neither."
+* Video: `vainfo` profiles, or "not installed."
+
+Use that triple when you choose among xref:how-to/add-two-arrays-with-cuda.adoc[CUDA], xref:how-to/add-two-arrays-with-hip.adoc[HIP], xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Vulkan compute], and xref:how-to/decode-one-video-with-va-api.adoc[VA-API].
+A browser-only check is the tutorial: xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[Draw a triangle, then add on the GPU].

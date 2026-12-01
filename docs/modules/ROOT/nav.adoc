@@ -2,6 +2,7 @@
 * xref:changelog.adoc[Changelog]
 
 * xref:tutorials/index.adoc[Tutorials]
+** xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[Draw a triangle, then add on the GPU]
 ** xref:tutorials/onboarding.adoc[Developer Onboarding]
 ** xref:tutorials/secrets-from-vendor-to-deploy.adoc[Secrets from vendor to deploy]
 ** xref:tutorials/build-a-search-ready-nextjs-listing-site.adoc[Build a search-ready Next.js listing site]
@@ -42,8 +43,16 @@
 ** xref:how-to/secrets-distribution-cli-mcp.adoc[Secrets distribution (CLI · MCP)]
 ** xref:tools:agent-rules:bitwarden-cli-agents.adoc[Bitwarden CLI (agents)]
 ** xref:tools:agent-rules:gcloud-cli-agents.adoc[gcloud CLI (agents)]
+** Graphics
+*** xref:how-to/see-which-gpu-apis-this-machine-has.adoc[See which GPU APIs this machine has]
+*** xref:how-to/add-two-arrays-with-cuda.adoc[Add two arrays with CUDA]
+*** xref:how-to/add-two-arrays-with-hip.adoc[Add two arrays with HIP]
+*** xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Dispatch one Vulkan compute shader]
+*** xref:how-to/decode-one-video-with-va-api.adoc[Decode one video with VA-API]
 
 * xref:reference/index.adoc[Reference]
+** Graphics
+*** xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup]
 ** xref:reference/recommended-tools.adoc[Recommended Tools]
 ** xref:reference/web-design-tools.adoc[Web design tools]
 ** xref:reference/ai-site-design-contract.adoc[AI site design contract]
@@ -129,6 +138,7 @@
 *** xref:explanation/architecture/diagnostics-and-support.adoc[Diagnostics and Support]
 *** xref:explanation/architecture/config-lifecycle-management.adoc[Config Lifecycle Management]
 *** xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines]
+*** xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs]
 *** xref:explanation/architecture/aspect-oriented-programming.adoc[Aspect-Oriented Programming]
 *** xref:explanation/architecture/ui-heavy-web-apps.adoc[UI-heavy web applications]
 *** xref:explanation/architecture/subscription-management-platforms.adoc[Subscription management platforms]

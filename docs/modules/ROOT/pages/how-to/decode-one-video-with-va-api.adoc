@@ -1,0 +1,71 @@
+= Decode one video with VA-API
+:description: Check vainfo, then ask FFmpeg to decode one file through VA-API and throw the pictures away.
+:page-audience: Developers
+:page-usage-context: How-to on the docs hub. Linux, with libva and FFmpeg built with VA-API support.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: VA-API, vainfo, FFmpeg, video decode
+:page-doc-type: how-to
+
+You want proof that this Linux machine can decode a video on the media engine, without writing a player.
+VA-API is a video API.
+It will not compile a compute kernel.
+The map is xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== See the profiles
+
+[source,console]
+----
+vainfo
+----
+
+The first lines name the driver and the vendor.
+Then come profiles such as `VAProfileH264Main` and an entry point `VAEntrypointVLD` (decode) or `VAEntrypointEncSlice` (encode).
+If `vainfo` is missing, install the distro package that provides it (`vainfo` / `libva-utils`) and the driver for the card (Intel media driver, or Mesa for AMD).
+On NVIDIA, a successful `vainfo` usually means `nvidia-vaapi-driver` is installed on top of NVDEC.
+The pictures are still decoded by NVIDIA's hardware.
+The API your command typed is still VA-API.
+
+A profile for the codec in your file has to be in that list.
+H.264 in the file and only AV1 in `vainfo` will fall back or fail.
+
+== Decode to nowhere
+
+Pick a short file you are allowed to use.
+This command decodes it with VA-API and discards the frames, so you are testing the accelerator rather than a window.
+
+[source,console]
+----
+ffmpeg -hide_banner -hwaccel vaapi -hwaccel_output_format vaapi -i clip.mp4 -f null -
+----
+
+FFmpeg's log should mention `vaapi` in the stream mapping.
+A line that the device failed, followed by a software decoder (`h264` with no `vaapi`), means the process opened the file on the CPU.
+That still plays.
+It does not answer the question this page asks.
+
+`-hwaccel_output_format vaapi` keeps frames in GPU memory.
+Drop that flag and FFmpeg often copies each frame back to the CPU, which is a legal use and a slower one.
+For a first test, the flag is the one that matches "the hardware kept the picture."
+
+== What you did not test
+
+This did not draw a triangle and did not run a matrix multiply.
+Displaying the frames is a second step (a player such as `mpv --hwdec=vaapi clip.mp4`), and that player then uses Vulkan, OpenGL, or KMS to put the picture on screen.
+Encode, when `vainfo` lists an encode entry point, is a different FFmpeg filter (`-vf format=nv12,hwupload` and a VA-API encoder).
+Leave encode until decode's log names `vaapi` without a fallback.
+
+Browser decode is WebCodecs, described in xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup].
+A Node script has neither VA-API nor WebCodecs unless it shells out to a machine that does.

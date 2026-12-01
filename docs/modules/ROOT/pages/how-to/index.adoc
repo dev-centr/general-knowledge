@@ -52,6 +52,17 @@ Tied to xref:explanation/architecture/software-product-essentials.adoc[Software 
 * xref:how-to/binary-tailor.adoc[Binary Tailor]
 * xref:how-to/winget-registration.adoc[Winget registration]
 
+== Graphics
+
+* xref:how-to/see-which-gpu-apis-this-machine-has.adoc[See which GPU APIs this machine has]
+* xref:how-to/add-two-arrays-with-cuda.adoc[Add two arrays with CUDA]
+* xref:how-to/add-two-arrays-with-hip.adoc[Add two arrays with HIP]
+* xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Dispatch one Vulkan compute shader]
+* xref:how-to/decode-one-video-with-va-api.adoc[Decode one video with VA-API]
+
+The picture those tasks sit in: xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+Lookup tables: xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup].
+
 == Index
 
 Browse the How-to section in the left navigation for the full list (Flutter, Tailwind, Git workflows, releases, and more).

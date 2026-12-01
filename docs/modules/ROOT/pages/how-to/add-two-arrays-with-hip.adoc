@@ -1,0 +1,95 @@
+= Add two arrays with HIP
+:description: Compile the CUDA-shaped add-one kernel with hipcc so it runs on AMD's ROCm stack.
+:page-audience: Developers
+:page-usage-context: How-to on the docs hub. Requires ROCm and hipcc, which is a normal Linux AMD setup.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: HIP, ROCm, hipcc, GPU compute
+:page-doc-type: how-to
+
+You have an AMD GPU with ROCm installed, and you want the same add-one kernel as the CUDA how-to.
+The NVIDIA version is xref:how-to/add-two-arrays-with-cuda.adoc[Add two arrays with CUDA].
+HIP is the source language.
+ROCm is the stack that runs it on AMD hardware.
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== Confirm ROCm
+
+[source,console]
+----
+rocminfo
+hipcc --version
+----
+
+`rocminfo` should list a GPU agent, not only the CPU.
+`hipcc` is the compiler.
+Both come with a ROCm install.
+On Linux that is the documented path.
+If you are on Windows and `rocminfo` is missing, stop here and use xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Vulkan compute] or the xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[browser lesson].
+Vulkan and WebGPU speak to AMD cards without ROCm.
+
+== The program
+
+Save as `add_one.hip`.
+It is the CUDA listing with the runtime header and the malloc names changed.
+The launch syntax stays.
+
+[source,cpp]
+----
+#include <cstdio>
+#include <hip/hip_runtime.h>
+
+__global__ void add_one(unsigned* data, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) data[i] += 1u;
+}
+
+int main() {
+  const int n = 128;
+  unsigned host[128];
+  for (int i = 0; i < n; ++i) host[i] = static_cast<unsigned>(i);
+
+  unsigned* device = nullptr;
+  hipMalloc(&device, sizeof(host));
+  hipMemcpy(device, host, sizeof(host), hipMemcpyHostToDevice);
+  add_one<<<(n + 63) / 64, 64>>>(device, n);
+  hipError_t err = hipDeviceSynchronize();
+  hipMemcpy(host, device, sizeof(host), hipMemcpyDeviceToHost);
+  hipFree(device);
+
+  if (err != hipSuccess) {
+    std::fprintf(stderr, "%s\n", hipGetErrorString(err));
+    return 1;
+  }
+  std::printf("%u %u %u\n", host[0], host[1], host[127]);
+  return host[0] == 1 && host[1] == 2 && host[127] == 128 ? 0 : 2;
+}
+----
+
+== Compile and run
+
+[source,console]
+----
+hipcc add_one.hip -o add_one
+./add_one
+----
+
+A working run prints `1 2 128`.
+`hipcc` can also target NVIDIA when you point it at a CUDA install.
+That produces a CUDA-backed binary from HIP source.
+It still does not run a prebuilt `.cubin` you downloaded for a different vendor.
+
+The kernel is the same idea as the WebGPU shader in the tutorial: 64-wide groups, one lane per element, a device buffer, a copy back.
+HIP gives you that on the ROCm runtime, plus the rest of the ROCm math libraries when you link them.
+This file links none of those libraries.

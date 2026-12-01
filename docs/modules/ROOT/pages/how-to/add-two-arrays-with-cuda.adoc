@@ -1,0 +1,105 @@
+= Add two arrays with CUDA
+:description: Compile a 20-line CUDA program that adds one to every element of an array on an NVIDIA GPU.
+:page-audience: Developers
+:page-usage-context: How-to on the docs hub. Requires the CUDA toolkit and an NVIDIA GPU.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: CUDA, nvcc, GPU compute
+:page-doc-type: how-to
+
+You have an NVIDIA GPU and the CUDA toolkit, and you want the smallest program that actually runs on the card.
+The same arithmetic in a browser is xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[the WebGPU half of the triangle tutorial].
+HIP, for an AMD GPU, is xref:how-to/add-two-arrays-with-hip.adoc[Add two arrays with HIP].
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== Confirm the toolkit
+
+[source,console]
+----
+nvidia-smi
+nvcc --version
+----
+
+`nvidia-smi` lists the card.
+`nvcc` is the compiler.
+Driver without toolkit is a common split: the first command works and the second is not on `PATH`.
+Install the CUDA toolkit from NVIDIA when `nvcc` is missing.
+The toolkit version must be one the installed driver accepts.
+`nvidia-smi` prints a CUDA version in the header.
+That number is the newest toolkit the driver will run, not proof that `nvcc` is installed.
+
+== The program
+
+Save as `add_one.cu`.
+
+[source,cpp]
+----
+#include <cstdio>
+#include <cuda_runtime.h>
+
+__global__ void add_one(unsigned* data, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) data[i] += 1u;
+}
+
+int main() {
+  const int n = 128;
+  unsigned host[128];
+  for (int i = 0; i < n; ++i) host[i] = static_cast<unsigned>(i);
+
+  unsigned* device = nullptr;
+  cudaMalloc(&device, sizeof(host));
+  cudaMemcpy(device, host, sizeof(host), cudaMemcpyHostToDevice);
+  add_one<<<(n + 63) / 64, 64>>>(device, n);
+  cudaError_t err = cudaDeviceSynchronize();
+  cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost);
+  cudaFree(device);
+
+  if (err != cudaSuccess) {
+    std::fprintf(stderr, "%s\n", cudaGetErrorString(err));
+    return 1;
+  }
+  std::printf("%u %u %u\n", host[0], host[1], host[127]);
+  return host[0] == 1 && host[1] == 2 && host[127] == 128 ? 0 : 2;
+}
+----
+
+The `__global__` function is the kernel.
+`<<<groups, threads>>>` is the launch.
+`(n + 63) / 64` groups of 64 threads cover 128 elements, which is the same split as `dispatchWorkgroups(2)` in the WebGPU lesson.
+`cudaMalloc` allocates device memory.
+The two `cudaMemcpy` calls move the bytes across.
+
+== Compile and run
+
+[source,console]
+----
+nvcc add_one.cu -o add_one
+./add_one
+----
+
+On Windows the output file is `add_one.exe` and you run it as `add_one`.
+A working run prints:
+
+[source]
+----
+1 2 128
+----
+
+Exit code 0 means those three values matched.
+A line from `cudaGetErrorString` means the launch or the sync failed.
+The usual causes are no CUDA device, or a toolkit newer than the driver.
+
+This program does not open a window and does not decode video.
+Those are xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Vulkan] for a cross-vendor compute shader, and xref:how-to/decode-one-video-with-va-api.adoc[VA-API] for pictures.

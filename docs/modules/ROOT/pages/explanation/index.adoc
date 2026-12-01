@@ -18,6 +18,11 @@ Explanation pages teach **why**. Start with architecture if you are building a p
 * xref:explanation/internet-architecture/index.adoc[Internet Architecture] — systems altitude for public reference identity
 * xref:explanation/internet-architecture/reliability/index.adoc[Internet Reliability] — usability + reference durability (not packet uptime alone); peer to product SPE Architecture on the docs hub
 
+== Graphics
+
+* xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs] — why CUDA, WebGL, Vulkan, and VA-API are different jobs, and where ANGLE, wgpu, and HIP sit
+* xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines] — UI stacks above those APIs
+
 == Architecture
 
 * xref:explanation/architecture/index.adoc[Architecture overview]

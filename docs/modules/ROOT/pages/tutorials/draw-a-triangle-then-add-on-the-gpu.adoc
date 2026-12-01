@@ -1,0 +1,195 @@
+= Draw a triangle, then add on the GPU
+:description: A browser lesson that draws one triangle with WebGL 2 and then adds one to every element of an array with a WebGPU compute shader.
+:page-audience: Developers
+:page-usage-context: Tutorial on the docs hub. One sitting in a current Chromium or Firefox. How-tos cover CUDA, HIP, Vulkan, and VA-API after this.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-01
+:page-keywords: WebGL, WebGPU, WGSL, tutorial, GPU
+:page-doc-type: tutorial
+:page-prerequisites: A current Chrome, Edge, or Firefox with WebGPU enabled
+
+You will draw one green triangle, then add one to every number in a small array on the GPU.
+Both programs run in a local HTML file.
+The triangle is WebGL 2.
+The add is WebGPU.
+They share a graphics card and nothing else: different context, different language, different job.
+
+Read xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs] if the names are still a pile.
+This lesson does not install CUDA, and it will not decode a video.
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== What you need
+
+A current Chrome, Edge, or Firefox.
+WebGL 2 has been in those browsers for years.
+WebGPU is in current desktop Chrome and Edge, and in Firefox builds that expose `navigator.gpu`.
+Open the file from disk (`file://`) or from any static server.
+No npm install.
+
+If `navigator.gpu` is missing, the triangle still draws and the page says the compute step has no adapter.
+That is a useful result: draw and compute are separate doors.
+
+== The page
+
+Save this as `triangle-and-add.html` and open it.
+
+[source,html]
+----
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Triangle, then add</title>
+<body>
+<canvas id="c" width="320" height="180"></canvas>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl2");
+if (!gl) {
+  out.textContent = "This browser has no WebGL 2 context.";
+} else {
+  const vs = `#version 300 es
+void main() {
+  vec2 p[3] = vec2[3](vec2(-0.6, -0.5), vec2(0.6, -0.5), vec2(0.0, 0.6));
+  gl_Position = vec4(p[gl_VertexID], 0.0, 1.0);
+}`;
+  const fs = `#version 300 es
+precision mediump float;
+out vec4 color;
+void main() { color = vec4(0.20, 0.55, 0.35, 1.0); }`;
+  function shader(type, source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(s) || "shader compile failed");
+    }
+    return s;
+  }
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) || "link failed");
+  }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0.95, 0.94, 0.90, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(program);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+async function addOnGpu() {
+  if (!navigator.gpu) {
+    return "WebGPU is missing. The triangle used WebGL 2 only.";
+  }
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return "WebGPU has no adapter.";
+  const device = await adapter.requestDevice();
+  const module = device.createShaderModule({
+    code: `
+      @group(0) @binding(0) var<storage, read_write> data: array<u32>;
+      @compute @workgroup_size(64)
+      fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+        let i = id.x;
+        if (i >= arrayLength(&data)) { return; }
+        data[i] = data[i] + 1u;
+      }
+    `,
+  });
+  const n = 128;
+  const cpu = new Uint32Array(n);
+  for (let i = 0; i < n; i++) cpu[i] = i;
+  const buffer = device.createBuffer({
+    size: cpu.byteLength,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST,
+  });
+  device.queue.writeBuffer(buffer, 0, cpu);
+  const pipeline = device.createComputePipeline({
+    layout: "auto",
+    compute: { module, entryPoint: "main" },
+  });
+  const bind = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [{ binding: 0, resource: { buffer } }],
+  });
+  const encoder = device.createCommandEncoder();
+  const pass = encoder.beginComputePass();
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, bind);
+  pass.dispatchWorkgroups(Math.ceil(n / 64));
+  pass.end();
+  const readback = device.createBuffer({
+    size: cpu.byteLength,
+    usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+  });
+  encoder.copyBufferToBuffer(buffer, 0, readback, 0, cpu.byteLength);
+  device.queue.submit([encoder.finish()]);
+  await readback.mapAsync(GPUMapMode.READ);
+  const result = new Uint32Array(readback.getMappedRange().slice(0));
+  readback.unmap();
+  const ok = result[0] === 1 && result[1] === 2 && result[127] === 128;
+  return ok
+    ? "WebGPU add wrote " + result[0] + " " + result[1] + " … " + result[127]
+    : "Unexpected result " + result[0] + " " + result[1];
+}
+
+addOnGpu().then((line) => {
+  out.textContent = (out.textContent ? out.textContent + "\n" : "") + line;
+}).catch((error) => {
+  out.textContent = (out.textContent ? out.textContent + "\n" : "") + String(error);
+});
+</script>
+</body>
+</html>
+----
+
+You should see a green triangle on a warm gray canvas, and a line such as `WebGPU add wrote 1 2 … 128`.
+The input was `0, 1, …, 127`.
+Each lane added one.
+
+== What the triangle asked for
+
+`getContext("webgl2")` creates an OpenGL ES 3.0-shaped context.
+The vertex shader writes three clip-space points and never reads a vertex buffer.
+`gl_VertexID` is 0, 1, and 2 because `drawArrays` asked for three vertices.
+The fragment shader paints every covered pixel the same green.
+Nothing in that program can say "add these numbers."
+WebGL 2 has no compute dispatch.
+
+On Windows that call often enters ANGLE and comes out as Direct3D.
+The canvas does not tell you.
+The pixels are still the triangle you specified.
+
+== What the add asked for
+
+`requestAdapter` and `requestDevice` open a WebGPU device.
+The WGSL function is a compute shader with workgroup size 64.
+`dispatchWorkgroups(Math.ceil(n / 64))` is stem:[\\lceil n/64 \\rceil] groups, here 2 groups and 128 lanes, one per element.
+The storage buffer is GPU memory.
+`writeBuffer` copies the array in.
+`mapAsync` on a second buffer copies the result out, because you do not map the storage buffer you just dispatched against.
+
+That shader is the same idea as a one-line CUDA kernel.
+The platform under it is the browser's WebGPU implementation (Dawn or wgpu), which submits Direct3D 12, Metal, or Vulkan.
+You did not install a vendor SDK.
+
+== Where the other jobs went
+
+CUDA and HIP are the same add with a vendor compiler: xref:how-to/add-two-arrays-with-cuda.adoc[CUDA], xref:how-to/add-two-arrays-with-hip.adoc[HIP].
+Vulkan compute is the same add with the explicit API those translators target: xref:how-to/dispatch-one-vulkan-compute-shader.adoc[Dispatch one Vulkan compute shader].
+A decoded video frame is a third program: xref:how-to/decode-one-video-with-va-api.adoc[Decode one video with VA-API].
+Names and languages are xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup].

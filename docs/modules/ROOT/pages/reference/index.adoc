@@ -19,6 +19,10 @@ Reference pages are for **retrieval**—checklists, layouts, tool lists, and reg
 
 See the Reference section in the left navigation for workspace organization, Git management, gitignore sources, and related pages.
 
+== Graphics
+
+* xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup] — draw, compute, and video APIs, shading languages, and translators. The explanation is xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+
 == Tools
 
 * xref:reference/recommended-tools.adoc[Recommended tools]

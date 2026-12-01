@@ -1,0 +1,35 @@
+---
+title: Common GPU API translations
+---
+flowchart TB
+  webgl["WebGL"] --> angle["ANGLE"]
+  angle --> d3d11["D3D11"]
+  angle --> metal["Metal"]
+  angle --> vulkan["Vulkan"]
+  webgpu["WebGPU"] --> dawn["Dawn or wgpu"]
+  dawn --> d3d12["D3D12"]
+  dawn --> metal
+  dawn --> vulkan
+  vkapple["Vulkan on Apple"] --> mvk["MoltenVK"]
+  mvk --> metal
+  opengl["OpenGL"] --> zink["Zink"]
+  zink --> vulkan
+  class webgl secondary
+  class webgpu secondary
+  class vkapple secondary
+  class opengl secondary
+  class angle warning
+  class dawn warning
+  class mvk warning
+  class zink warning
+  class d3d11 success
+  class d3d12 success
+  class metal success
+  class vulkan success
+  accTitle: Common GPU API translations
+  accDescr: WebGL, WebGPU, Vulkan on Apple, and OpenGL often reach the GPU through ANGLE, Dawn, wgpu, MoltenVK, or Zink.
+  classDef primary fill:#ffffff,stroke:#2c2c2c,color:#1a1a1a,stroke-width:2px
+  classDef secondary fill:#e8f0ea,stroke:#1f3a2e,color:#1a1a1a,stroke-width:2px
+  classDef warning fill:#f7f3e8,stroke:#6b5a3e,color:#1a1a1a,stroke-width:2px
+  classDef success fill:#1f3a2e,stroke:#1f3a2e,color:#f7f3e8,stroke-width:2px
+  classDef danger fill:#f6e8e6,stroke:#7a3a32,color:#1a1a1a,stroke-width:2px

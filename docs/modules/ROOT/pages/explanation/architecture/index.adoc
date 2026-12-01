@@ -26,6 +26,7 @@ Deep dives (shared)::
 * xref:explanation/architecture/diagnostics-and-support.adoc[Diagnostics, logging, and support]
 * xref:explanation/architecture/config-lifecycle-management.adoc[Config Lifecycle Management] — forever-detect expired config keys
 * xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines] — desktop UI stacks, large-document behavior, post-Skia pipelines
+* xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs] — draw, compute, and video, and the translators between CUDA, Vulkan, WebGL, and VA-API
 * xref:explanation/architecture/open-canvas-interchange.adoc[Open Canvas Interchange (OCIF)] — endorsed canvas edit/interchange; SVG as export
 * xref:explanation/architecture/aspect-oriented-programming.adoc[Aspect-Oriented Programming (AOP)] — separate cross-cutting chores from core algorithms
 * xref:explanation/architecture/ui-heavy-web-apps.adoc[UI-heavy web applications] — dense browser UIs

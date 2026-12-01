@@ -1,0 +1,9 @@
+= 2026-12-01
+
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== GPU API map
+
+* Added an explanation of how draw, compute, and video APIs share one GPU, a lookup for the names and translators, a browser tutorial that draws a triangle and runs a WebGPU add, and how-tos for probing a machine, CUDA, HIP, Vulkan compute, and VA-API.
+* The essay is on the DevCentr blog: Your GPU is not a single API.
