@@ -5,6 +5,9 @@ AI studios (Cursor, Copilot-shaped VS Code, terminal agent harnesses) already ha
 
 Composio’s Cursor path is a clean case study. This page extracts the **strategy as an option** for anyone building connectors, skills, or agent-facing SaaS into a studio—not only for using Composio itself.
 
+What MCP is, and when a command should stay a one-shot CLI::
+xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]
+
 Related product docs::
 xref:how-to/composio-mcp-setup.adoc[Composio MCP setup] ·
 xref:explanation/infrastructure/composio-and-mcp-connectors.adoc[Composio and MCP connectors] ·

@@ -37,6 +37,7 @@ Featured agent / studio topics:
 * xref:explanation/infrastructure/text-encoding-and-ai-agents.adoc[Text encoding and AI agents]
 * xref:explanation/infrastructure/uniprovider.adoc[UniProvider / Open Provider Registry]
 * xref:explanation/infrastructure/vibe-coding-bootstrap.adoc[Vibe coding bootstrap]
+* xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]
 * xref:explanation/infrastructure/studio-mcp-install-strategies.adoc[Studio MCP install strategies]
 * xref:explanation/infrastructure/composio-and-mcp-connectors.adoc[Composio and MCP connectors]
 * xref:explanation/infrastructure/google-cloud-project-mental-model.adoc[Google Cloud projects as OAuth boundaries]

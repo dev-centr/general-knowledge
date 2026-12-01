@@ -1,8 +1,13 @@
 = Changelog
-:page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini 4 Neon
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
 :page-last-edited: 2026-12-01
 
 == 2026-12-01
+
+=== MCP and the command line
+
+* Explanation xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]: a stdio MCP server is a process the editor leaves open, and a skill is a command the agent runs and that then exits. A one-shot tool belongs in a project config or a skill, not in the user-wide server list.
+* Detail: xref:changelog-details/2026-12-01 - mcp-and-the-command-line.adoc[MCP and the command line].
 
 === WebMCP mandatory across all web surfaces (Band A)
 

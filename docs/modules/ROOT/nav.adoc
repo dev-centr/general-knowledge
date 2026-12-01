@@ -140,6 +140,7 @@
 *** xref:explanation/infrastructure/agent-control-planes.adoc[Agent control planes]
 *** xref:explanation/infrastructure/uniprovider.adoc[UniProvider / Open Provider Registry]
 *** xref:explanation/infrastructure/vibe-coding-bootstrap.adoc[Vibe coding bootstrap]
+*** xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]
 *** xref:explanation/infrastructure/composio-and-mcp-connectors.adoc[Composio and MCP connectors]
 *** xref:explanation/infrastructure/google-cloud-project-mental-model.adoc[Google Cloud project mental model]
 *** xref:explanation/infrastructure/studio-mcp-install-strategies.adoc[Studio MCP install strategies]

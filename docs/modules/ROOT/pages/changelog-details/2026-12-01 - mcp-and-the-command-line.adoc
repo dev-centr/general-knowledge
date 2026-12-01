@@ -1,0 +1,10 @@
+= 2026-12-01
+
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== MCP and the command line
+
+* Added xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]. It separates a skill (the agent runs a command, the program exits) from an MCP stdio server (the editor keeps a process open and talks JSON over that process's standard input).
+* The page says each client needs its own process, so a user-wide entry starts one server in every workspace the host boots. A one-shot tool stays a command, or a project-local server when the host only has buttons.
+* Linked the page from the explanation index, the nav, and xref:explanation/infrastructure/studio-mcp-install-strategies.adoc[Studio MCP install strategies].
