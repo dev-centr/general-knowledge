@@ -6,7 +6,7 @@
 
 === Winget first submission is a pull request
 
-* The how-to says an agent who was asked opens the winget-pkgs pull request. A manifest in the app repo is not a submission. `WINGET_TOKEN` is only for later bot updates.
+* The how-to says an agent who was asked opens the winget-pkgs pull request. A manifest in the app repo is not a submission. Dev-Centr updates use the organization secret `WINGET_TOKEN`. Do not create a repository token.
 * Detail: xref:how-to/winget-registration.adoc[Winget registration].
 
 === GPU API map

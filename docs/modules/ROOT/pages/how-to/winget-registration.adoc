@@ -15,6 +15,10 @@ Portable zips are valid for winget (`InstallerType: zip` + nested portable). Pre
 
 == One-time publisher setup
 
+Dev-Centr already stores `WINGET_TOKEN` as an organization Actions secret (visibility: all repositories). A public Dev-Centr repository reads it as `secrets.WINGET_TOKEN`. Do not create another token or a repository secret for a Dev-Centr app. On GitHub Free, a private repository cannot read an organization secret.
+
+For a publisher that does not already have that secret:
+
 . Create a **classic** GitHub Personal Access Token with the `public_repo` scope.
 +
 Fine-grained tokens do **not** work with the common publish bots.
@@ -34,7 +38,7 @@ Value: the classic PAT
 
 `winget-releaser` / `komac update` only **update** packages that already exist in `microsoft/winget-pkgs`. The first version is a pull request.
 
-When someone asks an agent to publish, the agent opens that pull request and returns the URL. A manifest file in the app repository is not a submission. Do not say it was submitted until the pull request exists. `WINGET_TOKEN` is only for the update bot after the first merge. `gh` on the person's account is enough for the first pull request. Detail for agents: `general/winget-submission.md` in `dev-centr/agent-rules`.
+When someone asks an agent to publish, the agent opens that pull request and returns the URL. A manifest file in the app repository is not a submission. Do not say it was submitted until the pull request exists. After that first merge, the release workflow uses the organization secret `WINGET_TOKEN`. Do not create a repository token for a Dev-Centr app. Detail for agents: `general/winget-submission.md` in `dev-centr/agent-rules`.
 
 Bootstrap the first version:
 
