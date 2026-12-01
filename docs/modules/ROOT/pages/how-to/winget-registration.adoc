@@ -30,9 +30,13 @@ Name: `WINGET_TOKEN` +
 Value: the classic PAT
 . Fork `microsoft/winget-pkgs` once under the same GitHub account that owns the PAT (bots reuse that fork).
 
-== First submission (manual)
+== First submission
 
-`winget-releaser` / `komac update` only **update** packages that already exist in `microsoft/winget-pkgs`. Bootstrap the first version yourself:
+`winget-releaser` / `komac update` only **update** packages that already exist in `microsoft/winget-pkgs`. The first version is a pull request.
+
+When someone asks an agent to publish, the agent opens that pull request and returns the URL. A manifest file in the app repository is not a submission. Do not say it was submitted until the pull request exists. `WINGET_TOKEN` is only for the update bot after the first merge. `gh` on the person's account is enough for the first pull request. Detail for agents: `general/winget-submission.md` in `dev-centr/agent-rules`.
+
+Bootstrap the first version:
 
 === Option A — WingetCreate (Windows)
 

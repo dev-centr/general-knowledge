@@ -4,6 +4,11 @@
 
 == 2026-12-01
 
+=== Winget first submission is a pull request
+
+* The how-to says an agent who was asked opens the winget-pkgs pull request. A manifest in the app repo is not a submission. `WINGET_TOKEN` is only for later bot updates.
+* Detail: xref:how-to/winget-registration.adoc[Winget registration].
+
 === GPU API map
 
 * Explanation, lookup, tutorial, and how-tos for how CUDA, ROCm, Vulkan, WebGL, WebGPU, and VA-API relate. Start at xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
