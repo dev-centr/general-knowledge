@@ -3,8 +3,8 @@
 :page-audience: Maintainers and agents choosing which binaries to ship; readers comparing ISA reach
 :page-usage-context: Hub explanation — nomenclature plus cited usage statistics (not a CI copy-paste alone)
 :page-orig-author: Ryan Johnson
-:page-last-author: Cursor agent on behalf of Ryan Johnson
-:page-last-edited: 2026-08-29
+:page-last-author: Antigravity agent on behalf of Ryan Johnson
+:page-last-edited: 2026-12-01
 :page-diataxis: explanation
 :page-keywords: release targets, common, desktop, lab, omnibus, arm64, x86_64, polyglot CI
 
@@ -39,7 +39,7 @@ flowchart TB
   end
   common --> winlin["win+lin × x64+arm64"]
   desktop --> common
-  desktop --> mac["macos-arm64"]
+  desktop --> deskextra["win-x86 + working macOS + lin-x86 + FreeBSD (installers/pkgs)"]
   cloud --> lin["linux × x64+arm64"]
   lab --> lin
   lab --> hpcisa["ppc64le + riscv64 + s390x"]
@@ -67,7 +67,7 @@ With names, “ship **common**” means the same four Windows/Linux slices house
 
 | `desktop`
 | —
-| Gentoo-style desktop overlay: `common` plus **macOS arm64** (Apple Silicon). Prefer for GUI apps.
+| GUI / desktop installer & package set: Windows (`x64`, `arm64`, optional `x86`), macOS (all working hosted runner architectures — skip retired/broken runners), Linux (`x64`, `arm64`, `x86`), and FreeBSD (`x64`, `arm64`, `x86`), unless restricted or invalid for the app.
 
 | `cloud`
 | —
@@ -117,7 +117,7 @@ When a new ISA becomes house-default (for example POWER in a later year), bump `
 Suggestion for **2026 compatibility with most desktop/server consumers**:
 
 * **Required floor (`common/2026`):** `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`.
-* **GUI apps (`desktop/2026`):** add `macos-arm64`. Do **not** schedule GitHub-hosted Intel Mac runners.
+* **Desktop / GUI apps (`desktop/2026`):** ship native **installers/packages** across Windows (`x64`, `arm64`, and legacy/optional `x86` when supported), macOS (`.dmg`/`.pkg` on all working hosted runners — never schedule retired/broken runners like `macos-13`), Linux (`.deb`/`.rpm`/AppImage across `x64`, `arm64`, `x86`), and FreeBSD (`.pkg`/archive across `x64`, `arm64`, `x86`), unless restricted or invalid for the target app (record platform exclusions in the repo README/changelog).
 
 That matches dual-ISA Windows (Snapdragon / Windows on Arm), dual-ISA Linux (cloud Ampere/Graviton + classic x86_64), and Apple’s arm64-only Mac fleet.
 
