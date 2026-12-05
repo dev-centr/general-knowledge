@@ -1,0 +1,5 @@
+= 2026-12-04
+
+== KDL is the authored node format
+
+The structured-data page used to keep SDLang on every DevCentr parser and treat KDL as the greenfield format. The authored format is now KDL. SDLang remains when the reader cannot accept KDL, or when the document needs a date, a duration, a binary value, or an anonymous node.

@@ -1,6 +1,13 @@
 = Changelog
 :page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
-:page-last-edited: 2026-12-01
+:page-last-edited: 2026-12-04
+
+== 2026-12-04
+
+=== KDL is the authored node format
+
+* xref:explanation/documentation/structured-data-formats.adoc[Structured data formats] now authors KDL. SDLang is the fallback when a reader cannot accept it, or when a date, duration, binary value, or anonymous node is required.
+* Detail: xref:changelog-details/2026-12-04 - kdl-authored-format.adoc[KDL is the authored node format].
 
 == 2026-12-01
 
