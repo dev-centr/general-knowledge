@@ -1,0 +1,5 @@
+= 2026-12-04
+
+== Format default is house-scoped
+
+The structured-data explanation now says the KDL default is for orgs that adopt it, not for every consumer of the agent-rules template. SDLang remains when the reader cannot accept KDL. A date or a binary value is a string.

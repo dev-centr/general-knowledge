@@ -4,6 +4,11 @@
 
 == 2026-12-04
 
+=== Format default is house-scoped
+
+* The structured-data page limits the KDL default to orgs that adopt it. A date or a binary value stays a string.
+* Detail: xref:changelog-details/2026-12-04 - house-format-gate.adoc[Format default is house-scoped].
+
 === KDL is the authored node format
 
 * xref:explanation/documentation/structured-data-formats.adoc[Structured data formats] now authors KDL. SDLang is the fallback when a reader cannot accept it, or when a date, duration, binary value, or anonymous node is required.

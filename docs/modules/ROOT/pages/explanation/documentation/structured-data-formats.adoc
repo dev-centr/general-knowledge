@@ -21,7 +21,7 @@ Schema.org is not one of these file formats. It names a public HTML page. See xr
 | Node documents we author, when the reader accepts KDL. Versioned grammar, `/-` comments, `(type)` annotations. DUB package `kdl` (https://github.com/dlang-supplemental/kdl-d[kdl-d]).
 
 | **SDLang (`.sdl`)**
-| The reader cannot accept KDL (`dub.sdl`, prohelp, bootstrap profiles, file ownership, font lock), or the document needs a date, duration, binary value, or anonymous node. See xref:platforms:specifications:sdl.adoc[SDLang when KDL cannot carry the document].
+| The reader cannot accept KDL (`dub.sdl`, prohelp, bootstrap profiles, file ownership, font lock). A date or a binary value stays a string. See xref:platforms:specifications:sdl.adoc[SDLang when KDL cannot carry the document].
 
 | **JSON5 (`.json5`)**
 | Stuck in the JSON family but humans edit the file (comments, trailing commas). Use plain JSON when the tool forbids dialects.
@@ -32,7 +32,7 @@ Schema.org is not one of these file formats. It names a public HTML page. See xr
 
 === SDLang, KDL, and Extended SDL
 
-Both SDLang and KDL are node-based documents. **Policy:** author KDL. Keep SDLang when the reader cannot accept KDL, or when the document needs a date, a duration, a binary value, or an anonymous node. Do **not** adopt Extended SDL/XDL. Full decision table: xref:platforms:specifications:sdl.adoc#decision-sdlang-vs-kdl-vs-extended-sdl[SDLang when KDL cannot carry the document].
+Both SDLang and KDL are node-based documents. **Policy for orgs that adopt it:** author KDL. Keep SDLang when the reader cannot accept KDL. A date, a duration, or a binary value is a string; `(date)` or `(base64)` can mark it. Do **not** adopt Extended SDL/XDL. This is not a portable rule for everyone who uses the agent-rules template. Full decision table: xref:platforms:specifications:sdl.adoc#decision-sdlang-vs-kdl-vs-extended-sdl[SDLang when KDL cannot carry the document].
 
 == Three extremes beyond JSON text
 
