@@ -10,7 +10,7 @@ importers:
     devDependencies:
       '@dev-centr/plantuml-svg-css-vars':
         specifier: github:dev-centr/plantuml-svg-css-vars#v0.1.3
-        version: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b
+        version: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/c0f4773f8b1610f41e638a39d3cde28284bedd04
       '@devcentr/mermaid-svg-css-vars':
         specifier: 0.1.3
         version: 0.1.3
@@ -50,8 +50,8 @@ packages:
   '@chevrotain/utils@13.2.0':
     resolution: {integrity: sha512-SzKYY68rseOrb9KILVzPsl6SjkQtdWw01SRGB5aCVI5kFcHltQsOYV3JB0Ffst72DgkvHCyDQ0NLwxtmCCf97Q==}
 
-  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b':
-    resolution: {tarball: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b}
+  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/c0f4773f8b1610f41e638a39d3cde28284bedd04':
+    resolution: {tarball: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/c0f4773f8b1610f41e638a39d3cde28284bedd04}
     version: 0.1.3
     engines: {node: '>=20'}
     hasBin: true
@@ -916,7 +916,7 @@ snapshots:
 
   '@chevrotain/utils@13.2.0': {}
 
-  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b':
+  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/c0f4773f8b1610f41e638a39d3cde28284bedd04':
     dependencies:
       '@devcentr/themed-svg': 0.2.3
 
