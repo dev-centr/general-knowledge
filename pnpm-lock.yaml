@@ -8,13 +8,13 @@ importers:
 
   .:
     devDependencies:
-      '@dev-centr/mermaid-svg-css-vars':
+      '@dev-centr/plantuml-svg-css-vars':
+        specifier: github:dev-centr/plantuml-svg-css-vars#v0.1.3
+        version: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b
+      '@devcentr/mermaid-svg-css-vars':
         specifier: 0.1.3
         version: 0.1.3
-      '@dev-centr/plantuml-svg-css-vars':
-        specifier: github:dev-centr/plantuml-svg-css-vars#v0.1.2
-        version: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/93e26d97ab3d6070aa474de01c48d0cd42072ead
-      '@dev-centr/themed-svg':
+      '@devcentr/themed-svg':
         specifier: 0.2.3
         version: 0.2.3
       '@mermaid-js/mermaid-cli':
@@ -50,19 +50,19 @@ packages:
   '@chevrotain/utils@13.2.0':
     resolution: {integrity: sha512-SzKYY68rseOrb9KILVzPsl6SjkQtdWw01SRGB5aCVI5kFcHltQsOYV3JB0Ffst72DgkvHCyDQ0NLwxtmCCf97Q==}
 
-  '@dev-centr/mermaid-svg-css-vars@0.1.3':
-    resolution: {integrity: sha512-3M5VF6AOmdLmFkzq6HRsCQ73vY5FKfCKKYDInBUwPT/cQd/r+R8r5kjivmBU2BH4tAFkmoYjkGHpIauFZDdQTA==}
+  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b':
+    resolution: {tarball: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b}
+    version: 0.1.3
     engines: {node: '>=20'}
     hasBin: true
 
-  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/93e26d97ab3d6070aa474de01c48d0cd42072ead':
-    resolution: {tarball: https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/93e26d97ab3d6070aa474de01c48d0cd42072ead}
-    version: 0.1.2
+  '@devcentr/mermaid-svg-css-vars@0.1.3':
+    resolution: {integrity: sha512-+gahuScWuJomqGjJK8qwjpjI8f5pgRylC6WuJQSoksHnXC4b5ya4dvnUOsbhvaJve2koPGO1MgzrY58Zy2UpFw==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@dev-centr/themed-svg@0.2.3':
-    resolution: {integrity: sha512-mEd90oVCPTj3Bj8wSQ9gKgJdHiM6JDbGYlVyM5sm0RZJYkwStDk8bM0RQ/fq0P4263nN96qHxlk0zPYrMs0E3Q==}
+  '@devcentr/themed-svg@0.2.3':
+    resolution: {integrity: sha512-Iw4Uh90Vv4Ro8iJTF5b6mGa7ttK5L0yHWMZSDew9qQ3+lhR29xU85wsTbEjHAAvHQxMqyHtTw7BSbB8o2H30lg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -916,15 +916,15 @@ snapshots:
 
   '@chevrotain/utils@13.2.0': {}
 
-  '@dev-centr/mermaid-svg-css-vars@0.1.3':
+  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/e7e3c0d755bb04e3fcb9ce7a39a154c44da8835b':
     dependencies:
-      '@dev-centr/themed-svg': 0.2.3
+      '@devcentr/themed-svg': 0.2.3
 
-  '@dev-centr/plantuml-svg-css-vars@https://codeload.github.com/dev-centr/plantuml-svg-css-vars/tar.gz/93e26d97ab3d6070aa474de01c48d0cd42072ead':
+  '@devcentr/mermaid-svg-css-vars@0.1.3':
     dependencies:
-      '@dev-centr/themed-svg': 0.2.3
+      '@devcentr/themed-svg': 0.2.3
 
-  '@dev-centr/themed-svg@0.2.3':
+  '@devcentr/themed-svg@0.2.3':
     dependencies:
       '@xmldom/xmldom': 0.8.15
       color-name: 2.1.1

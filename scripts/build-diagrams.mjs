@@ -208,7 +208,7 @@ function manifestFor(stem, sourceText) {
     return binding
   });
   const manifest = {
-    $schema: 'https://unpkg.com/@dev-centr/themed-svg@0.2.3/schema/themed-svg-manifest-v1.schema.json',
+    $schema: 'https://unpkg.com/@devcentr/themed-svg@0.2.3/schema/themed-svg-manifest-v1.schema.json',
     schemaVersion: 1,
     namespace: 'diagram',
     source: {

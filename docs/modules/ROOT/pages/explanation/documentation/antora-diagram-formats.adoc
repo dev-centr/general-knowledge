@@ -106,7 +106,7 @@ Post-process renderer SVG in CI:
 | Source | Adapter | Contract
 
 | Mermaid (`.mmd` / `mmdc`)
-| link:https://github.com/dev-centr/mermaid-svg-css-vars[`@dev-centr/mermaid-svg-css-vars`]
+| link:https://github.com/dev-centr/mermaid-svg-css-vars[`@devcentr/mermaid-svg-css-vars`]
 | link:https://github.com/dev-centr/themed-svg[Themed SVG] adaptive + host
 
 | PlantUML (`.puml` / Kroki)

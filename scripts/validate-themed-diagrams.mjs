@@ -58,8 +58,8 @@ if (mermaidConfig.htmlLabels !== false) {
 const packagePath = join(root, 'package.json');
 const packageJson = JSON.parse(readFileSync(packagePath, 'utf8'));
 for (const [dependency, expected] of [
-  ['@dev-centr/themed-svg', '0.2.3'],
-  ['@dev-centr/mermaid-svg-css-vars', '0.1.3'],
+  ['@devcentr/themed-svg', '0.2.3'],
+  ['@devcentr/mermaid-svg-css-vars', '0.1.3'],
 ]) {
   if (packageJson.devDependencies?.[dependency] !== expected) {
     fail(packagePath, `${dependency} must be pinned to ${expected}`);
