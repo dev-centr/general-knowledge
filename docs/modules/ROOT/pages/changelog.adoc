@@ -1,6 +1,14 @@
 = Changelog
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
-:page-last-edited: 2026-12-04
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=gemini-4-neon
+:page-last-edited: 2026-12-05
+
+== 2026-12-05
+
+=== GPU programming series rewrite
+
+* Replaced the single GPU explanation page with a three-article series under **Explanation -> GPU programming**: xref:explanation/gpu-programming/index.adoc[GPU programming] (tying graphics, compute, hardware video, translators, and browser vs. Node together), xref:explanation/gpu-programming/graphics-programming.adoc[Graphics programming] (draw calls, OpenGL/WebGL 2, ANGLE, Vulkan, and WebGPU's render path), and xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute] (CUDA, HIP/ROCm, WebGPU compute, and Vulkan compute compared through the same add-one kernel).
+* Rewrote xref:reference/gpu-programming/gpu-api-lookup.adoc[GPU API lookup], xref:tutorials/draw-a-triangle-and-run-a-compute-shader.adoc[Draw a triangle and run a compute shader], and the five GPU how-tos (xref:how-to/check-which-gpu-apis-are-available.adoc[Check which GPU APIs are available], xref:how-to/compile-and-run-a-cuda-kernel.adoc[Compile and run a CUDA kernel], xref:how-to/compile-and-run-a-hip-kernel.adoc[Compile and run a HIP kernel], xref:how-to/dispatch-a-vulkan-compute-shader.adoc[Dispatch a Vulkan compute shader], and xref:how-to/decode-video-with-va-api.adoc[Decode video with VA-API]) with accurate titles, matching slugs, and `:page-aliases:` so all previous URLs redirect cleanly.
+* Detail: xref:changelog-details/2026-12-05 - gpu-programming-series-rewrite.adoc[GPU programming series rewrite].
 
 == 2026-12-04
 
@@ -23,7 +31,7 @@
 
 === GPU API map
 
-* Explanation, lookup, tutorial, and how-tos for how CUDA, ROCm, Vulkan, WebGL, WebGPU, and VA-API relate. Start at xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+* Explanation, lookup, tutorial, and how-tos for how CUDA, ROCm, Vulkan, WebGL, WebGPU, and VA-API relate. Start at xref:explanation/gpu-programming/index.adoc[GPU programming] (originally titled One GPU, several APIs).
 * Detail: xref:changelog-details/2026-12-01 - gpu-api-map.adoc[GPU API map].
 
 === Access guides drop the GitHub OAuth app

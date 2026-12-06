@@ -1,0 +1,104 @@
+= Compile and run a CUDA kernel
+:page-aliases: how-to/add-two-arrays-with-cuda.adoc
+:description: Verify the NVIDIA driver and nvcc toolkit, then compile and run a minimal CUDA program that adds one to every element of a 128-element array on the GPU.
+:page-audience: Developers
+:page-usage-context: How-to guide on the docs hub. Requires an NVIDIA GPU (including Jetson) and the NVIDIA CUDA toolkit.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=gemini-4-neon
+:page-last-edited: 2026-12-05
+:page-keywords: CUDA, nvcc, NVIDIA, GPU compute, kernel
+:page-doc-type: how-to
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Usage context:: {page-usage-context}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+This guide compiles and runs the smallest end-to-end CUDA program: a kernel that adds `1` to every integer in a 128-element array on an NVIDIA GPU and copies the result back to the CPU.
+It implements the exact same add-one job shown across platforms in xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute], alongside the browser WebGPU version in xref:tutorials/draw-a-triangle-and-run-a-compute-shader.adoc[Draw a triangle and run a compute shader] and the AMD ROCm version in xref:how-to/compile-and-run-a-hip-kernel.adoc[Compile and run a HIP kernel].
+
+== Verify the driver and compiler
+
+Confirm that both the NVIDIA driver and the CUDA compiler (`nvcc`) are available:
+
+[source,console]
+----
+nvidia-smi
+nvcc --version
+----
+
+Having a working driver without the compiler is common: `nvidia-smi` lists the GPU and prints a CUDA version in its header, while `nvcc` is not on `PATH`.
+That header version only states the newest CUDA toolkit the installed driver accepts -- it does not mean the toolkit is installed.
+If `nvcc` is missing, install a CUDA toolkit release supported by your driver before continuing.
+
+== Write the kernel and host program
+
+Save the following listing as `add_one.cu`:
+
+[source,cpp]
+----
+#include <cstdio>
+#include <cuda_runtime.h>
+
+__global__ void add_one(unsigned* data, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) data[i] += 1u;
+}
+
+int main() {
+  const int n = 128;
+  unsigned host[128];
+  for (int i = 0; i < n; ++i) host[i] = static_cast<unsigned>(i);
+
+  unsigned* device = nullptr;
+  cudaMalloc(&device, sizeof(host));
+  cudaMemcpy(device, host, sizeof(host), cudaMemcpyHostToDevice);
+  add_one<<<(n + 63) / 64, 64>>>(device, n);
+  cudaError_t err = cudaDeviceSynchronize();
+  cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost);
+  cudaFree(device);
+
+  if (err != cudaSuccess) {
+    std::fprintf(stderr, "%s\n", cudaGetErrorString(err));
+    return 1;
+  }
+  std::printf("%u %u %u\n", host[0], host[1], host[127]);
+  return host[0] == 1 && host[1] == 2 && host[127] == 128 ? 0 : 2;
+}
+----
+
+The `__global__` qualifier marks `add_one` as a GPU kernel launched from CPU code.
+`cudaMalloc` allocates GPU-managed memory (separate from CPU process `mmap`), and the two `cudaMemcpy` calls move the 128 integers to the card and back.
+The launch syntax `<<<(n + 63) / 64, 64>>>` dispatches 2 thread blocks of 64 threads each -- matching `dispatchWorkgroups(2)` in the WebGPU tutorial and `vkCmdDispatch(cmd, 2, 1, 1)` in the Vulkan compute how-to.
+`cudaDeviceSynchronize()` waits for the kernel to complete and surfaces any launch or execution error.
+
+== Compile and run
+
+On Linux:
+
+[source,console]
+----
+nvcc add_one.cu -o add_one
+./add_one
+----
+
+On Windows (from a shell where both `nvcc` and the Visual Studio C++ host compiler `cl.exe` are on `PATH`), `nvcc` writes `add_one.exe` and you run `add_one`.
+
+A successful run prints:
+
+[source,text]
+----
+1 2 128
+----
+
+Exit code `0` confirms all three sampled positions incremented as expected.
+If `cudaGetErrorString` prints an error instead, the most frequent causes are running on a machine without an NVIDIA CUDA device or compiling with a CUDA toolkit newer than the installed driver supports.
+
+A compiled CUDA binary runs only on NVIDIA hardware (including Jetson boards).
+For AMD GPUs on Linux, see xref:how-to/compile-and-run-a-hip-kernel.adoc[Compile and run a HIP kernel]; for cross-vendor native compute without a vendor compute SDK, see xref:how-to/dispatch-a-vulkan-compute-shader.adoc[Dispatch a Vulkan compute shader]; for Linux hardware video decoding, see xref:how-to/decode-video-with-va-api.adoc[Decode video with VA-API].

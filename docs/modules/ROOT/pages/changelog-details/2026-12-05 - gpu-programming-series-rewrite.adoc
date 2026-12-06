@@ -1,0 +1,22 @@
+= 2026-12-05
+
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== GPU programming series rewrite
+
+* Split the GPU explanation material into three peer articles under **Explanation -> GPU programming** so a reader searching for GPU programming can study rendering and compute separately without losing the shared architecture:
+** xref:explanation/gpu-programming/index.adoc[GPU programming] (linked section parent; preserves `explanation/graphics/one-gpu-several-apis.adoc` via `:page-aliases:`)
+** xref:explanation/gpu-programming/graphics-programming.adoc[Graphics programming]
+** xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute]
+* Elevated WebGPU (WGSL, Dawn, wgpu, render passes, and compute passes) to a first-class topic across both rendering and compute articles.
+* Rewrote and renamed the companion pages so every title accurately describes its task and matches its filename slug, preserving every former URL via `:page-aliases:`:
+** xref:reference/gpu-programming/gpu-api-lookup.adoc[GPU API lookup] (alias `reference/graphics/gpu-api-lookup.adoc`)
+** xref:tutorials/draw-a-triangle-and-run-a-compute-shader.adoc[Draw a triangle and run a compute shader] (alias `tutorials/draw-a-triangle-then-add-on-the-gpu.adoc`)
+** xref:how-to/check-which-gpu-apis-are-available.adoc[Check which GPU APIs are available] (alias `how-to/see-which-gpu-apis-this-machine-has.adoc`)
+** xref:how-to/compile-and-run-a-cuda-kernel.adoc[Compile and run a CUDA kernel] (alias `how-to/add-two-arrays-with-cuda.adoc`; the kernel adds `1` to a single 128-element array)
+** xref:how-to/compile-and-run-a-hip-kernel.adoc[Compile and run a HIP kernel] (alias `how-to/add-two-arrays-with-hip.adoc`)
+** xref:how-to/dispatch-a-vulkan-compute-shader.adoc[Dispatch a Vulkan compute shader] (alias `how-to/dispatch-one-vulkan-compute-shader.adoc`)
+** xref:how-to/decode-video-with-va-api.adoc[Decode video with VA-API] (alias `how-to/decode-one-video-with-va-api.adoc`)
+* Updated `nav.adoc`, all Diátaxis section landing pages, and the cross-link in xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines], grouping the how-to and reference pages under **GPU programming** instead of **Graphics**.
+* Preserved the three existing themed Mermaid diagrams (`gpu-api-jobs`, `gpu-api-stack`, `gpu-api-translations`).

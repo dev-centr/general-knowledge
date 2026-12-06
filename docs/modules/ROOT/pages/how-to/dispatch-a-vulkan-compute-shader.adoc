@@ -1,16 +1,13 @@
-= Dispatch one Vulkan compute shader
-:description: Compile a GLSL compute shader to SPIR-V and dispatch it with a short host program that adds one to each element.
+= Dispatch a Vulkan compute shader
+:page-aliases: how-to/dispatch-one-vulkan-compute-shader.adoc
+:description: Compile an eight-line GLSL compute shader to SPIR-V and run it from a self-contained C11 Vulkan host program with no window or swapchain required.
 :page-audience: Developers
-:page-usage-context: How-to on the docs hub. Requires a Vulkan loader, a GPU or lavapipe, and glslangValidator.
+:page-usage-context: How-to guide on the docs hub. Requires the Vulkan loader, development headers, glslangValidator, and a Vulkan GPU or software driver such as lavapipe.
 :page-orig-author: Ryan Johnson
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
-:page-last-edited: 2026-12-01
-:page-keywords: Vulkan, SPIR-V, GLSL, compute shader
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=gemini-4-neon
+:page-last-edited: 2026-12-05
+:page-keywords: Vulkan, SPIR-V, GLSL, compute shader, GPU compute
 :page-doc-type: how-to
-
-You want one Vulkan compute dispatch that adds one to each element of a 128-wide buffer.
-The browser version of this shader is the WebGPU half of xref:tutorials/draw-a-triangle-then-add-on-the-gpu.adoc[Draw a triangle, then add on the GPU].
-Vulkan makes the queue, the memory, and the pipeline explicit, which is why the host program is longer than the shader.
 
 ifndef::page-context-active[]
 [.page-context.page-context-lead]
@@ -23,7 +20,13 @@ Last updated:: {page-last-edited}
 ****
 endif::[]
 
-== Confirm a device and a compiler
+This guide compiles an eight-line GLSL compute shader to SPIR-V and dispatches it from a self-contained C11 Vulkan program to add `1` to every element of a 128-element unsigned integer buffer.
+Because Vulkan treats compute queues as first-class citizens, this program opens no window, creates no swapchain, and never touches a fragment shader.
+It runs the exact same computation as the WebGPU half of xref:tutorials/draw-a-triangle-and-run-a-compute-shader.adoc[Draw a triangle and run a compute shader] and the CUDA/HIP how-tos, explained conceptually in xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute].
+
+== Verify a Vulkan device and shader compiler
+
+Check that a Vulkan physical device is visible and that `glslangValidator` is on `PATH`:
 
 [source,console]
 ----
@@ -31,14 +34,13 @@ vulkaninfo --summary
 glslangValidator --version
 ----
 
-`vulkaninfo` comes from the Vulkan SDK or the distro `vulkan-tools` package.
-`glslangValidator` comes with the SDK (and with shaderc packages on Linux).
-A software device such as lavapipe is enough to prove the program is wired.
-It does not measure the card.
+On Windows, both tools ship inside the LunarG Vulkan SDK.
+On Linux, install your distribution's `vulkan-tools`, `libvulkan-dev` (or equivalent headers), and `glslang-tools` / `shaderc` packages.
+Even a CPU software implementation such as `llvmpipe` / `lavapipe` is enough to verify that your compilation and dispatch pipeline work end to end, though it will not measure hardware GPU throughput.
 
-== The shader
+== Compile the GLSL compute shader to SPIR-V
 
-Save as `add_one.comp`.
+Save the shader as `add_one.comp`:
 
 [source,glsl]
 ----
@@ -47,6 +49,7 @@ layout(local_size_x = 64) in;
 layout(std430, set = 0, binding = 0) buffer Data {
   uint values[];
 };
+
 void main() {
   uint i = gl_GlobalInvocationID.x;
   if (i >= values.length()) return;
@@ -54,34 +57,28 @@ void main() {
 }
 ----
 
+Compile it ahead of time to SPIR-V binary bytecode:
+
 [source,console]
 ----
 glslangValidator -V add_one.comp -o add_one.spv
 ----
 
-`-V` writes SPIR-V.
-Vulkan does not accept the GLSL text at `vkCreateShaderModule`.
-The browser path in the tutorial accepted WGSL text because WebGPU's implementation compiles it.
-Here you compile before the process starts.
+Unlike WebGPU -- where Dawn or wgpu compiles WGSL source text at runtime -- Vulkan's `vkCreateShaderModule` expects precompiled SPIR-V bytecode (`-V`).
 
-== What the host has to say
+== Write the C11 host program
 
-The shader is eight lines.
-The host has to say the rest out loud:
+Vulkan requires the host program to spell out every piece of setup explicitly:
 
-. Create an instance and pick a physical device that has a compute queue.
-. Create a logical device and get that queue.
-. Allocate a storage buffer in host-visible, host-coherent memory, and write `0, 1, …, 127` into the mapping.
-. Load `add_one.spv` into a shader module.
-. Build a descriptor set layout (one storage buffer), a pipeline layout, and a compute pipeline.
-. Bind the buffer, dispatch 2 workgroups of 64, and put a barrier so the host may read the buffer after the shader writes it.
-. Submit, wait until the queue is idle, map the buffer, and print three values.
+. Create a `VkInstance`, enumerate physical devices, and locate a queue family advertising `VK_QUEUE_COMPUTE_BIT`.
+. Create a logical `VkDevice` and retrieve one queue from that compute family.
+. Create a 128-element `VkBuffer` with `VK_BUFFER_USAGE_STORAGE_BUFFER_BIT`, allocate host-visible and host-coherent `VkDeviceMemory`, bind them, and map the memory to write `0, 1, ..., 127`.
+. Load `add_one.spv` into a `VkShaderModule`, build a descriptor set layout and pipeline layout for one storage buffer, and create the `VkPipeline`.
+. Allocate and update a descriptor set pointing at the storage buffer.
+. Record a command buffer that binds the pipeline and descriptor set, calls `vkCmdDispatch(cmd, 2, 1, 1)` (2 workgroups of 64 lanes), and inserts a `VkBufferMemoryBarrier` from `VK_ACCESS_SHADER_WRITE_BIT` to `VK_ACCESS_HOST_READ_BIT` so the CPU can safely read the results.
+. Submit the command buffer, wait for the queue to finish, verify the output, and destroy the objects in reverse order.
 
-There is no window, no swapchain, and no fragment shader.
-Those appear when the job is drawing.
-
-The host below is C against `vulkan/vulkan.h`.
-Link it with the Vulkan loader (`vulkan-1` on Windows, `vulkan` on Linux).
+Save this program as `add_one.c` in the same directory as `add_one.spv`:
 
 [source,c]
 ----
@@ -96,11 +93,17 @@ Link it with the Vulkan loader (`vulkan-1` on Windows, `vulkan` on Linux).
 static uint32_t* load_spv(const char* path, size_t* bytes) {
   FILE* f = fopen(path, "rb");
   if (!f) return NULL;
-  fseek(f, 0, SEEK_END);
-  *bytes = (size_t)ftell(f);
+  if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+  long len = ftell(f);
+  if (len <= 0 || (len % 4) != 0) { fclose(f); return NULL; }
+  *bytes = (size_t)len;
   fseek(f, 0, SEEK_SET);
   uint32_t* code = malloc(*bytes);
-  if (code) fread(code, 1, *bytes, f);
+  if (!code || fread(code, 1, *bytes, f) != *bytes) {
+    free(code);
+    fclose(f);
+    return NULL;
+  }
   fclose(f);
   return code;
 }
@@ -116,7 +119,7 @@ int main(void) {
 
   uint32_t ndev = 0;
   CHECK(vkEnumeratePhysicalDevices(instance, &ndev, NULL));
-  if (!ndev) { fprintf(stderr, "no device\n"); return 1; }
+  if (!ndev) { fprintf(stderr, "no Vulkan device\n"); return 1; }
   VkPhysicalDevice* devs = calloc(ndev, sizeof *devs);
   CHECK(vkEnumeratePhysicalDevices(instance, &ndev, devs));
   VkPhysicalDevice phys = devs[0];
@@ -126,8 +129,9 @@ int main(void) {
   vkGetPhysicalDeviceQueueFamilyProperties(phys, &nq, NULL);
   VkQueueFamilyProperties* qf = calloc(nq, sizeof *qf);
   vkGetPhysicalDeviceQueueFamilyProperties(phys, &nq, qf);
-  for (uint32_t i = 0; i < nq; i++)
+  for (uint32_t i = 0; i < nq; i++) {
     if (qf[i].queueFlags & VK_QUEUE_COMPUTE_BIT) { family = i; found = 1; break; }
+  }
   free(qf);
   if (!found) { fprintf(stderr, "no compute queue\n"); return 1; }
 
@@ -151,14 +155,17 @@ int main(void) {
   VkPhysicalDeviceMemoryProperties memp;
   vkGetPhysicalDeviceMemoryProperties(phys, &memp);
   uint32_t mt = UINT32_MAX;
+  const VkMemoryPropertyFlags wanted =
+    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
   for (uint32_t i = 0; i < memp.memoryTypeCount; i++) {
     if ((req.memoryTypeBits & (1u << i)) &&
-        (memp.memoryTypes[i].propertyFlags &
-         (VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT))
-         == (VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT))
+        (memp.memoryTypes[i].propertyFlags & wanted) == wanted) {
       mt = i;
+      break;
+    }
   }
-  if (mt == UINT32_MAX) { fprintf(stderr, "no host memory\n"); return 1; }
+  if (mt == UINT32_MAX) { fprintf(stderr, "no host-visible coherent memory\n"); return 1; }
+
   VkMemoryAllocateInfo mai = { .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
     .allocationSize = req.size, .memoryTypeIndex = mt };
   VkDeviceMemory memory;
@@ -170,7 +177,7 @@ int main(void) {
 
   size_t spv_bytes = 0;
   uint32_t* spv = load_spv("add_one.spv", &spv_bytes);
-  if (!spv) { fprintf(stderr, "add_one.spv missing\n"); return 1; }
+  if (!spv) { fprintf(stderr, "add_one.spv missing or invalid\n"); return 1; }
   VkShaderModuleCreateInfo smi = { .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
     .codeSize = spv_bytes, .pCode = spv };
   VkShaderModule module;
@@ -185,10 +192,12 @@ int main(void) {
     .bindingCount = 1, .pBindings = &binding };
   VkDescriptorSetLayout set_layout;
   CHECK(vkCreateDescriptorSetLayout(device, &lci, NULL, &set_layout));
+
   VkPipelineLayoutCreateInfo plci = { .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
     .setLayoutCount = 1, .pSetLayouts = &set_layout };
   VkPipelineLayout pipeline_layout;
   CHECK(vkCreatePipelineLayout(device, &plci, NULL, &pipeline_layout));
+
   VkPipelineShaderStageCreateInfo stage = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
     .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = module, .pName = "main" };
@@ -203,10 +212,12 @@ int main(void) {
     .maxSets = 1, .poolSizeCount = 1, .pPoolSizes = &pool_size };
   VkDescriptorPool pool;
   CHECK(vkCreateDescriptorPool(device, &dpci, NULL, &pool));
+
   VkDescriptorSetAllocateInfo dsai = { .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
     .descriptorPool = pool, .descriptorSetCount = 1, .pSetLayouts = &set_layout };
   VkDescriptorSet set;
   CHECK(vkAllocateDescriptorSets(device, &dsai, &set));
+
   VkDescriptorBufferInfo bi = { .buffer = buffer, .offset = 0, .range = VK_WHOLE_SIZE };
   VkWriteDescriptorSet write = { .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
     .dstSet = set, .dstBinding = 0, .descriptorCount = 1,
@@ -217,17 +228,20 @@ int main(void) {
     .queueFamilyIndex = family };
   VkCommandPool cmd_pool;
   CHECK(vkCreateCommandPool(device, &cpci, NULL, &cmd_pool));
+
   VkCommandBufferAllocateInfo cbai = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
     .commandPool = cmd_pool, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
     .commandBufferCount = 1 };
   VkCommandBuffer cmd;
   CHECK(vkAllocateCommandBuffers(device, &cbai, &cmd));
+
   VkCommandBufferBeginInfo begin = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
   CHECK(vkBeginCommandBuffer(cmd, &begin));
   vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
   vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline_layout,
     0, 1, &set, 0, NULL);
   vkCmdDispatch(cmd, (n + 63) / 64, 1, 1);
+
   VkBufferMemoryBarrier barrier = { .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,
     .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT, .dstAccessMask = VK_ACCESS_HOST_READ_BIT,
     .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
@@ -244,6 +258,7 @@ int main(void) {
 
   printf("%u %u %u\n", mapped[0], mapped[1], mapped[127]);
   int ok = mapped[0] == 1 && mapped[1] == 2 && mapped[127] == 128;
+
   vkDestroyCommandPool(device, cmd_pool, NULL);
   vkDestroyDescriptorPool(device, pool, NULL);
   vkDestroyPipeline(device, pipeline, NULL);
@@ -261,7 +276,7 @@ int main(void) {
 
 == Compile and run
 
-Linux, with the loader package installed (often `libvulkan-dev`):
+On Linux (linking the Vulkan loader `libvulkan`):
 
 [source,console]
 ----
@@ -269,7 +284,7 @@ cc -std=c11 add_one.c -lvulkan -o add_one
 ./add_one
 ----
 
-Windows, from an "x64 Native Tools" prompt, with `VULKAN_SDK` set by the SDK installer:
+On Windows (from an "x64 Native Tools" prompt, with `VULKAN_SDK` set by the LunarG installer):
 
 [source,console]
 ----
@@ -277,10 +292,10 @@ cl /std:c11 /W3 add_one.c /I "%VULKAN_SDK%\Include" /link /LIBPATH:"%VULKAN_SDK%
 add_one.exe
 ----
 
-A working run prints `1 2 128`.
-`add_one.spv missing` means the compiler step did not run in this directory.
-A negative `VkResult` on the first `vkCreateInstance` line means the loader or a driver layer refused the instance.
-Designated initializers need C11 or C++, which the two commands request.
+Both commands request C11 so designated struct initializers compile cleanly.
+A working run prints `1 2 128` and exits with status `0`.
+If the program prints `add_one.spv missing or invalid`, confirm that you ran `glslangValidator` in the same working directory.
+A negative `VkResult` on `vkCreateInstance` means the Vulkan loader or an enabled layer refused instance creation (often a missing ICD or broken driver install).
 
-The same buffer and dispatch exist in CUDA as `cudaMalloc` plus `<<<>>>`.
-Vulkan is what you write when the machine is not "NVIDIA with the toolkit," or when the process already speaks Vulkan for drawing and you want compute on that device.
+Reach for Vulkan compute when you need native cross-vendor GPU math without tying users to NVIDIA's CUDA toolkit or AMD's ROCm stack, or when your application already maintains a Vulkan device for rendering and wants compute on the same card.
+If you want the same portable compute model with less boilerplate (or inside a browser), compare this against WebGPU and `wgpu` in xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute].

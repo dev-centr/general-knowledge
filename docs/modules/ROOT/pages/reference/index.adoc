@@ -19,9 +19,9 @@ Reference pages are for **retrieval**—checklists, layouts, tool lists, and reg
 
 See the Reference section in the left navigation for workspace organization, Git management, gitignore sources, and related pages.
 
-== Graphics
+== GPU programming
 
-* xref:reference/graphics/gpu-api-lookup.adoc[GPU API lookup] — draw, compute, and video APIs, shading languages, and translators. The explanation is xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs].
+* xref:reference/gpu-programming/gpu-api-lookup.adoc[GPU API lookup] — graphics, compute, and video APIs, shading languages, and translators. Concept guides: xref:explanation/gpu-programming/index.adoc[GPU programming], xref:explanation/gpu-programming/graphics-programming.adoc[Graphics programming], and xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute].
 
 == Tools
 

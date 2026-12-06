@@ -18,10 +18,12 @@ Explanation pages teach **why**. Start with architecture if you are building a p
 * xref:explanation/internet-architecture/index.adoc[Internet Architecture] — systems altitude for public reference identity
 * xref:explanation/internet-architecture/reliability/index.adoc[Internet Reliability] — usability + reference durability (not packet uptime alone); peer to product SPE Architecture on the docs hub
 
-== Graphics
+== GPU programming
 
-* xref:explanation/graphics/one-gpu-several-apis.adoc[One GPU, several APIs] — why CUDA, WebGL, Vulkan, and VA-API are different jobs, and where ANGLE, wgpu, and HIP sit
-* xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines] — UI stacks above those APIs
+* xref:explanation/gpu-programming/index.adoc[GPU programming] — how graphics, GPU compute, and hardware video divide one card, where translators (ANGLE, Dawn, wgpu, MoltenVK, Zink) sit, and why browsers expose GPU doors that Node does not
+* xref:explanation/gpu-programming/graphics-programming.adoc[Graphics programming] — draw calls, WebGL 2, OpenGL and OpenGL ES, Vulkan graphics, and WebGPU's render path
+* xref:explanation/gpu-programming/gpu-compute.adoc[GPU compute] — CUDA, HIP on ROCm, WebGPU compute, and Vulkan compute compared through the same add-one workload
+* xref:explanation/architecture/graphics-rendering-engines.adoc[Graphics rendering engines] — 2D UI rendering stacks built above those APIs
 
 == Architecture
 
