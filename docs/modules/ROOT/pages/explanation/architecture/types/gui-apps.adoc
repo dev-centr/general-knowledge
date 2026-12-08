@@ -13,10 +13,15 @@ For the full Band A/B/C auxiliary matrices, use the delivery-class templates (GU
 
 * **Help** — docs entry, shortcuts, report issue
 * **About** (menu: Help → About, or app menu on macOS) with version, build id, channel — xref:explanation/architecture/about-and-build-info.adoc[About and build info]
-* **Debug dump** button on that dialog — xref:how-to/about-screen-and-debug-dump.adoc[How-to]
-* **Settings** with paths to logs/config or a “Open logs folder” action
-* **Update** affordance — check now / restart to update — xref:explanation/architecture/automatic-updates.adoc[Automatic updates]
+* **Settings -> Updates & Diagnostics (standardized 3-card layout)**:
++
+--
+1. **Version & Updates**: current version (`vX.Y.Z`), build ID, install channel badge, status message, **Check for updates** button, **Install update & restart** (direct verified installs) or upgrade command/Store link, and auto-check toggle.
+2. **Debug Information**: redacted OS/arch, toolkit, channel/policy, daemon health, config dir summary, **Copy debug info** clipboard button, and **Export debug dump…** button.
+3. **Application Logs**: visible log file and logs folder paths, clickable **Open log file** and **Open logs folder** actions, and **Debug logging (verbose)** toggle (backed by a rotating logger that writes a version/build/channel banner on startup).
+--
 * **Installer** with uninstall (desktop) — xref:explanation/architecture/distribution-and-packaging.adoc[Distribution]; formats: xref:explanation/architecture/distribution-and-packaging/package-formats-by-software-type.adoc[Package formats by software type]
+* **Shared libraries**: reuse `dev-centr/app-essentials` for updater/logging/redaction/handoff and `dlang-supplemental/dui` or `dev-centr/configui-binders` for UI cards instead of per-app copies.
 
 == Desktop OS emphasis
 

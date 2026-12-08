@@ -11,7 +11,7 @@ Why:: xref:explanation/architecture/about-and-build-info.adoc[About, build info,
 . **Wire the UI or CLI**:
 +
 --
-* GUI: Help → About (version, build, channel, OS, license, **Save debug dump**)
+* GUI: **Settings -> Updates & Diagnostics** (3 cards: **Version & Updates** with version/build/channel + Check for updates; **Debug Information** with redacted Copy debug info + Export debug dump…; **Application Logs** with clickable Open log file / Open logs folder + verbose toggle) and optional Help → About dialog
 * CLI: `app --version` and `app debug-dump [--out path]`
 * TUI: About pane + same dump command
 --

@@ -1,6 +1,12 @@
 = Changelog
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=gemini-4-neon
-:page-last-edited: 2026-12-05
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=unknown
+:page-last-edited: 2026-12-07
+
+== 2026-12-07
+
+=== Standardized GUI Settings Updates & Diagnostics layout
+
+* Updated xref:explanation/architecture/types/gui-apps.adoc[GUI Apps], xref:how-to/about-screen-and-debug-dump.adoc[About Screen and Debug Dump], and xref:reference/app-essentials-checklist.adoc[App Essentials Checklist] to specify the standardized three-card **Settings -> Updates & Diagnostics** page layout (**Version & Updates**, **Debug Information** with **Copy debug info** and **Export debug dump…**, and **Application Logs** with clickable **Open log file** / **Open logs folder** actions and verbose toggle) backed by `dev-centr/app-essentials`, `dlang-supplemental/dui`, and `dev-centr/configui-binders`.
 
 == 2026-12-05
 

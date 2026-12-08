@@ -20,17 +20,19 @@ Interactive CentrMark copies: xref:how-to/product-essentials-checklists.adoc[Att
 
 == GUI
 
-* [ ] About dialog with version + build id
+* [ ] Standardized **Settings -> Updates & Diagnostics** 3-card section (**Version & Updates**, **Debug Information**, **Application Logs**)
+* [ ] About / Settings header shows version (`vX.Y.Z`), build id, and install channel
+* [ ] Rotating log file writes startup version/build/target/channel banner + runtime verbose-logging toggle
+* [ ] Redacted **Copy debug info** (clipboard) and **Export debug dump…** actions
+* [ ] Clickable **Open log file** and **Open logs folder** actions
 * [ ] Help entry (docs + report issue)
-* [ ] Debug dump button
-* [ ] Open logs folder
 * [ ] Desktop and/or mobile class template triaged
 * [ ] Windows installer signed + uninstallable
 * [ ] Auto-update or Store/winget/pkg updates on each desktop OS
-* [ ] Stable signed update feed URL (marketing site) + versioned release asset
-* [ ] Quit-first one-shot apply for direct installs (no long-lived update launcher)
-* [ ] Channel-aware: no self-replace when Store/winget/Homebrew/pkg-managed
-* [ ] Update status visible in About; honor managed disable/pin
+* [ ] Canonical `latest.json` (`devcentr.update-feed/v1`) + `SHA256SUMS.txt` feed (via `dev-centr/app-essentials` `emit-update-feed`)
+* [ ] Quit-first one-shot apply for direct installs and daemon handoff where backed by a resident daemon
+* [ ] Channel-aware: no self-replace when Store/winget/Homebrew/pkg-managed/dev
+* [ ] Honor `<APP>_UPDATE_POLICY` and `DEVCENTR_UPDATE_POLICY` (`disabled` | `notify_only` | `auto`)
 
 == Delivery-class auxiliaries
 
