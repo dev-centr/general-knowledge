@@ -3,7 +3,7 @@
 
 [IMPORTANT]
 ====
-**Name collision:** NVIDIA's **OpenShell** is *not* our link:https://github.com/FreeCLI[FreeCLI] (`FreeCLI`, formerly `openshellorg`). Different orgs, different jobs. NVIDIA OpenShell is an **agent sandbox runtime**. We care about **shell/CLI architecture** and recommending Nushell.
+**Name collision:** NVIDIA's **OpenShell** is *not* our link:https://github.com/FreeCLI[FreeCLI] (formerly `OpenShellOrg`). Different orgs, different jobs. NVIDIA OpenShell is an **agent sandbox runtime**. We care about **shell/CLI architecture** and recommending Nushell.
 ====
 
 == In one sentence
