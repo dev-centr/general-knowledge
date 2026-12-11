@@ -14,7 +14,7 @@ NOTE: This page was first published as *Config Key Sanitation*.
 It was renamed because the pattern covers a key's whole lifecycle, not cleanup.
 The old URL redirects here.
 
-Normative standard (OpenShellOrg / SOS): link:https://docs.opensh.org/open-shell-org/standard-config-lifecycle-management/[Config Lifecycle Management Protocol].
+Normative standard (FreeCLI / SOS): link:https://docs.freecli.org/freecli/standard-config-lifecycle-management/[Config Lifecycle Management Protocol].
 
 Parent framework: xref:explanation/architecture/software-product-essentials.adoc[Software Product Essentials]
 (primary type consumer: xref:explanation/architecture/types/cli.adoc[CLI]).
@@ -66,8 +66,8 @@ For owned CLIs and toolchain wrappers:
 * [ ] Opt-out is itself a catalogued key
 * [ ] Prefer a shared library for classify → match → alert
 
-Reference implementation: link:https://github.com/openshellorg/config-lifecycle[openshellorg/config-lifecycle]
-(wired into OpenShellOrg CLI bridges such as `prohelp-cli`).
+Reference implementation: link:https://github.com/FreeCLI/config-lifecycle[FreeCLI/config-lifecycle]
+(wired into FreeCLI CLI bridges such as `prohelp-cli`).
 
 == Relationship to Toolchain Management
 

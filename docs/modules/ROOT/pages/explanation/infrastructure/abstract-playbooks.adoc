@@ -17,9 +17,9 @@ link:https://github.com/dev-centr/scriptbook/blob/main/spec/playtime.adoc[PlayTi
 link:https://github.com/dev-centr/scriptbook/blob/main/spec/playbook-profile.adoc[Playbook profile] ·
 link:https://github.com/dev-centr/scriptbook/blob/main/spec/host-awareness.adoc[Host Awareness]
 
-OpenShellOrg cousins::
-link:https://docs.opensh.org/shell-architecture/playtime-at-the-shell-boundary/[PlayTime at the shell boundary] ·
-link:https://docs.opensh.org/shell-architecture/argv-as-execution-currency/[Argv as execution currency]
+FreeCLI cousins::
+link:https://docs.freecli.org/shell-architecture/playtime-at-the-shell-boundary/[PlayTime at the shell boundary] ·
+link:https://docs.freecli.org/shell-architecture/argv-as-execution-currency/[Argv as execution currency]
 
 == The idea in one kitchen
 
@@ -37,11 +37,11 @@ image::playtime-layers.svg[alt="Three layers: CentrMark the book, PlayTime the s
 
 Keep the word **playbook** for the document (`::: playbook`). PlayTime is the moment it runs.
 
-Do **not** split PlayTime into a new GitHub repo yet. It is the library in `dev-centr/scriptbook`. The binary stays `scriptbook`. OpenShellOrg may be a better long-term home for a document runner that spawns **argv** (program + args, no shell). That move waits. The kitchen is mid-service.
+Do **not** split PlayTime into a new GitHub repo yet. It is the library in `dev-centr/scriptbook`. The binary stays `scriptbook`. FreeCLI may be a better long-term home for a document runner that spawns **argv** (program + args, no shell). That move waits. The kitchen is mid-service.
 
 .PlayTime stays in the Dev-Centr workshop
 [.themed-svg]
-image::playtime-sibling-home.svg[alt="PlayTime lives in Dev-Centr; a dotted maybe-later path points at OpenShellOrg"]
+image::playtime-sibling-home.svg[alt="PlayTime lives in Dev-Centr; a dotted maybe-later path points at FreeCLI"]
 
 == The wrong default: hot-replace
 
@@ -248,7 +248,7 @@ Concrete script cells stay valid. Mixed books are the sweet spot: Nushell for gl
 * One catalog row per `(format x shell)` pair
 * Equivalence Engine parsing `.cmk`
 * `os.family` as the intent that starts a run
-* Moving PlayTime to OpenShellOrg while it is being built
+* Moving PlayTime to FreeCLI while it is being built
 
 == Where the pages live
 

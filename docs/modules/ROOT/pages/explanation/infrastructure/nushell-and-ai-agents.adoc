@@ -52,7 +52,7 @@ That architecture is already a big deal for agent CLI use—even before anyone i
 
 *Same shell on Win/macOS/Linux.* Agents and docs can share one story. We are tired of “and here's the PowerShell variant with different verbs.”
 
-For Dev-Centr / OpenShellOrg tooling, `nu-require` exists so a Nu-tailored CLI can hop into `nu` when the user (or agent host) started in pwsh/bash. That matters for agents too: the *host* shell is often not Nu even when Nu is installed.
+For Dev-Centr / FreeCLI tooling, `nu-require` exists so a Nu-tailored CLI can hop into `nu` when the user (or agent host) started in pwsh/bash. That matters for agents too: the *host* shell is often not Nu even when Nu is installed.
 
 == Where NVIDIA OpenShell still wins (and Nu does not replace it)
 
@@ -79,11 +79,11 @@ The practical integration tiers today:
 
 What still feels missing for “DevX approved” adoption: **language-native emit APIs** so a C (or Go, D, …) programmer builds records in memory and calls `nu_emit_row(...)`—not hand-`fprintf` JSON, and not “go learn MsgPack framing” on day one.
 
-That is why OpenShellOrg started:
+That is why FreeCLI started:
 
-* link:https://github.com/openshellorg/nu-require[nu-require] — require / relaunch under Nu
-* link:https://github.com/openshellorg/nu-emit[nu-emit] — small C-first library to emit structured rows without stringly JSON
-* link:https://github.com/openshellorg/shell-architecture[shell-architecture] — the longer thesis
+* link:https://github.com/FreeCLI/nu-require[nu-require] — require / relaunch under Nu
+* link:https://github.com/FreeCLI/nu-emit[nu-emit] — small C-first library to emit structured rows without stringly JSON
+* link:https://github.com/FreeCLI/shell-architecture[shell-architecture] — the longer thesis
 
 Rust already has a real plugin SDK. Everyone else needs the boring, polite path: **structs in, frames out.**
 
@@ -91,7 +91,7 @@ Rust already has a real plugin SDK. Everyone else needs the boring, polite path:
 
 . Treat structured pipelines as the default story for new CLIs (Nu-friendly emit, not pretty-only text).
 . Ship SDKs / helpers so “works with Nushell” is a library import, not a blog post.
-. Keep SOS (flag syntax) and Nu advocacy as complementary OpenShellOrg tracks—not a second shell language.
+. Keep SOS (flag syntax) and Nu advocacy as complementary FreeCLI tracks—not a second shell language.
 . Talk to upstream Nushell about DevX: stable emit conventions, discoverability, maybe blessing community SDKs as they mature. (Posted: link:https://github.com/nushell/nushell/discussions/18698[nushell#18698].)
 . Use Nu *inside* agent sandboxes (NVIDIA OpenShell or otherwise) so agents get tables *and* confinement.
 
@@ -111,5 +111,5 @@ We are not picking a fight with NVIDIA's naming. We are picking a fight with uns
 * xref:explanation/infrastructure/nvidia-openshell.adoc[NVIDIA OpenShell overview]
 * xref:explanation/infrastructure/nushell.adoc[Why we recommend Nushell]
 * xref:explanation/infrastructure/nushell-vs-powershell.adoc[Nushell vs PowerShell (short)]
-* xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and OpenShellOrg]
+* xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and FreeCLI]
 * xref:explanation/infrastructure/text-encoding-and-ai-agents.adoc[Text encoding and AI agents] -- legacy shell encoding defaults as an agent hazard

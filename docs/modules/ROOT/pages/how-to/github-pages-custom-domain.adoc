@@ -102,20 +102,20 @@ nu scripts/check-gh-pages-https.nu --repo owner/docs --host docs.example.org --e
 
 The script detects Cloudflare proxy vs GitHub Pages IPs, polls until approved or timeout, and prints the next human action (usually: grey-cloud the record). It does **not** call the Cloudflare API in v1.
 
-== Worked example: docs.opensh.org
+== Worked example: docs.freecli.org
 
 [cols="1,2", options="header"]
 |===
 | Piece | Value
 
 | Repo
-| `openshellorg/docs`
+| `FreeCLI/docs`
 
 | Custom domain
-| `docs.opensh.org`
+| `docs.freecli.org`
 
 | Expected CNAME target
-| `openshellorg.github.io`
+| `freecli.github.io`
 |===
 
 Observed failure mode::
@@ -123,12 +123,12 @@ With Cloudflare proxy on, HTTPS worked (Cloudflare/GTS cert) while Pages reporte
 
 Recovery::
 . Set `docs` to DNS only.
-. Confirm resolution is CNAME → `openshellorg.github.io` → `185.199…` / `2606:50c0:…`.
+. Confirm resolution is CNAME → `freecli.github.io` → `185.199…` / `2606:50c0:…`.
 . Poll Pages until `https_certificate.state` is `approved`.
 . Enable Enforce HTTPS.
 . Hard-refresh the Pages settings page if the UI still looks stuck.
 
-Apex `opensh.org` on the `openshellorg/opensh.org` site can be healthy on GitHub IPs while a subdomain still fails if only the subdomain was orange-clouded — check **each** hostname.
+Apex `freecli.org` on the `FreeCLI/freecli.org` site can be healthy on GitHub IPs while a subdomain still fails if only the subdomain was orange-clouded — check **each** hostname.
 
 == After GitHub HTTPS works
 

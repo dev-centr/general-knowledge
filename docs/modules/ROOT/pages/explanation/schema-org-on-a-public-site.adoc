@@ -138,7 +138,7 @@ A single page overrides that with the AsciiDoc attribute `:page-schema-type:`.
 Accepted values are `TechArticle`, `NewsArticle`, `BlogPosting`, `Article`, `SoftwareApplication`, `SoftwareSourceCode`, and `WebPage`.
 Anything else stays `TechArticle`.
 
-An OpenShellOrg docs hub uses the same keys: organization OpenShellOrg, site https://docs.opensh.org[docs.opensh.org].
+An FreeCLI docs hub uses the same keys: organization FreeCLI, site https://docs.freecli.org[docs.freecli.org].
 A shell command's own stdout is not a Schema.org document.
 The docs page that describes the command is.
 

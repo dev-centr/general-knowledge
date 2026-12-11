@@ -36,7 +36,7 @@ Both ditch “pipe only text blobs.” That is the important part. The rest is t
 
 **Pick Nushell** for day-to-day Dev-Centr work on any OS, structured files/APIs, and agent-friendly pipelines.
 
-You do **not** rewrite every app in Nu script. Emit JSON/structure, use a plugin, or (soon) call something like link:https://github.com/openshellorg/nu-emit[nu-emit]. See xref:explanation/infrastructure/nushell-and-ai-agents.adoc[Nushell and AI agents] for the adoption/DevX angle.
+You do **not** rewrite every app in Nu script. Emit JSON/structure, use a plugin, or (soon) call something like link:https://github.com/FreeCLI/nu-emit[nu-emit]. See xref:explanation/infrastructure/nushell-and-ai-agents.adoc[Nushell and AI agents] for the adoption/DevX angle.
 
 We still document PowerShell where the OS forces it. We do not treat it as the long-term default.
 

@@ -153,4 +153,4 @@ For a guard that should apply to every repository on the machine, `core.hooksPat
 * xref:explanation/infrastructure/nushell-and-ai-agents.adoc[Nushell and AI agents]
 * xref:explanation/infrastructure/nushell-vs-powershell.adoc[Nushell vs PowerShell]
 * xref:explanation/writing-clear-docs-with-ai.adoc[Writing clear docs with AI]
-* link:https://docs.opensh.org/open-shell-org/standard-design-considerations/[OpenShellOrg: SOS design considerations (text encoding)]
+* link:https://docs.freecli.org/freecli/standard-design-considerations/[FreeCLI: SOS design considerations (text encoding)]

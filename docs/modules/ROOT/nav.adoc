@@ -158,7 +158,7 @@
 *** xref:explanation/infrastructure/studio-mcp-install-strategies.adoc[Studio MCP install strategies]
 *** xref:explanation/infrastructure/secrets-distribution-hub.adoc[Secrets distribution hub]
 *** xref:explanation/infrastructure/nvidia-openshell.adoc[NVIDIA OpenShell]
-*** xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and OpenShellOrg]
+*** xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and FreeCLI]
 *** xref:explanation/infrastructure/tool-run-embedding.adoc[Tool-run embedding for agents]
 *** xref:explanation/infrastructure/shell-env-refresh.adoc[Shell Environment Refresh]
 *** xref:explanation/infrastructure/abstract-playbooks.adoc[Abstract playbooks]

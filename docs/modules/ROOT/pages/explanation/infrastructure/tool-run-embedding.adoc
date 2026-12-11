@@ -1,5 +1,5 @@
 = Tool-run embedding for agents
-:description: How Dev-Centr agent harnesses should consume OpenShellOrg Tool Runs — embed widgets, talk to the daemon, suppress popup spam.
+:description: How Dev-Centr agent harnesses should consume FreeCLI Tool Runs — embed widgets, talk to the daemon, suppress popup spam.
 :page-audience: practitioners
 :page-usage-context: explanation
 :page-orig-author: agent on behalf of AMDphreak
@@ -9,9 +9,9 @@
 
 When an agent compiles (or runs any long tool), **do not** treat stderr scrollback as the UX, and **do not** open one OS window per run.
 
-OpenShellOrg defines a **Tool Run** bus: structured diagnostics in, short CLI stub + magic link out, shared daemon for history, embeddable library for host chrome.
+FreeCLI defines a **Tool Run** bus: structured diagnostics in, short CLI stub + magic link out, shared daemon for history, embeddable library for host chrome.
 
-Canon: link:https://docs.opensh.org/shell-architecture/tool-run-diagnostics/[Tool runs and diagnostics] · link:https://docs.opensh.org/shell-architecture/command-channels/[Command channels].
+Canon: link:https://docs.freecli.org/shell-architecture/tool-run-diagnostics/[Tool runs and diagnostics] · link:https://docs.freecli.org/shell-architecture/command-channels/[Command channels].
 
 == What Dev-Centr should do
 
@@ -32,7 +32,7 @@ Always still talk to the **daemon** when the user wants a second index of past c
 
 == Related
 
-* xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and OpenShellOrg]
+* xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and FreeCLI]
 * xref:explanation/infrastructure/nushell-and-ai-agents.adoc[Nushell and AI agents]
 * xref:explanation/infrastructure/shell-env-refresh.adoc[Shell environment refresh]
 * HCI face: link:https://hci-nerdz.github.io/docs/hci-nerdz/programmer-pov-diagnostics/[Programmer-POV diagnostics]

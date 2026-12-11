@@ -45,13 +45,13 @@ Reinventing a structured shell from scratch is the wrong starting point. Nushell
 * Actively maintained ecosystem and plugins.
 * Runs on Windows, macOS, and Linux—the same recommendation everywhere.
 
-Open Shell Organization (link:https://github.com/openshellorg[openshellorg]) complements this by standardizing CLI **flag syntax** (SOS) and by building companion libraries (for example, requiring Nushell from tailored CLIs). Dev-Centr **recommends and configures**; OpenShellOrg **standardizes and tools**. Neither should fork the structured-pipeline idea away from Nushell without a concrete upstream gap.
+FreeCLI (link:https://github.com/FreeCLI[FreeCLI]) complements this by standardizing CLI **flag syntax** (SOS) and by building companion libraries (for example, requiring Nushell from tailored CLIs). Dev-Centr **recommends and configures**; FreeCLI **standardizes and tools**. Neither should fork the structured-pipeline idea away from Nushell without a concrete upstream gap.
 
 == What this means for Dev-Centr tools
 
 * Prefer Nushell examples in docs and install recipes when shell choice is free.
 * DevCentr environment orchestration should treat Nushell as a first-class system shell target.
-* CLIs that depend on Nushell-structured behavior should detect the host shell (see OpenShellOrg `nu-require`): if `nu` is on `PATH` but the current shell is not Nushell, **relaunch the tool inside Nushell**; if Nushell is missing, fail clearly with a link to https://www.nushell.sh/ and an optional one-shot install offer.
+* CLIs that depend on Nushell-structured behavior should detect the host shell (see FreeCLI `nu-require`): if `nu` is on `PATH` but the current shell is not Nushell, **relaunch the tool inside Nushell**; if Nushell is missing, fail clearly with a link to https://www.nushell.sh/ and an optional one-shot install offer.
 
 == Related reading
 
@@ -62,9 +62,9 @@ Open Shell Organization (link:https://github.com/openshellorg[openshellorg]) com
 * xref:explanation/infrastructure/nushell-and-ai-agents.adoc[Nushell and AI agents]
 * xref:explanation/infrastructure/nvidia-openshell.adoc[NVIDIA OpenShell (name collision + overview)]
 * xref:explanation/infrastructure/shell-env-refresh.adoc[Shell Environment Refresh] (stale PATH; Nu-first `env-refresh` / shell-host plan)
-* link:https://github.com/openshellorg/shell-architecture[OpenShellOrg: shell architecture notes]
-* link:https://github.com/openshellorg/nu-require[OpenShellOrg: nu-require]
-* link:https://github.com/openshellorg/nu-emit[OpenShellOrg: nu-emit]
+* link:https://github.com/FreeCLI/shell-architecture[FreeCLI: shell architecture notes]
+* link:https://github.com/FreeCLI/nu-require[FreeCLI: nu-require]
+* link:https://github.com/FreeCLI/nu-emit[FreeCLI: nu-emit]
 
 == Terminal protocols (orthogonal layer)
 

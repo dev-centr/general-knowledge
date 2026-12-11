@@ -60,12 +60,12 @@ In UIL terms, connectome-fs mode means:
 * **Hierarchy** is one projection; agents and search traverse the graph.
 
 UIL does not require connectome-fs to ship today—it specifies what a future adapter would preserve when paths collapse into navigable views.
-Partner context: connectome-fs lists DevCentr and link:https://opensh.org/[OpenShellOrg] as aligned lanes.
+Partner context: connectome-fs lists DevCentr and link:https://freecli.org/[FreeCLI] as aligned lanes.
 
 == OpenShell and a shell-visible world
 
 Install is incomplete if the operator cannot **find and run** what you installed.
-OpenShellOrg's link:https://docs.opensh.org/shell-architecture/[shell architecture] stresses structured pipelines, **entrypoint dispatch** (auto-install + re-exec at the shell boundary), and **shell host / env refresh** so PATH and orientation update without folklore restarts.
+FreeCLI's link:https://docs.freecli.org/shell-architecture/[shell architecture] stresses structured pipelines, **entrypoint dispatch** (auto-install + re-exec at the shell boundary), and **shell host / env refresh** so PATH and orientation update without folklore restarts.
 
 UIL therefore treats **discovery and env refresh** as install outcomes:
 
@@ -161,4 +161,4 @@ The problems compose but do not merge.
 * xref:explanation/infrastructure/vcs-over-fs-editions.adoc[VCS over FS editions]
 * xref:explanation/infrastructure/git-semantic-boundaries.adoc[Git's file-shaped change model]
 * link:https://connectome-fs.github.io/docs/connectome-fs/0.1/explanation/model/[Connectome model]
-* link:https://docs.opensh.org/shell-architecture/entrypoint-dispatch/[Entrypoint dispatch]
+* link:https://docs.freecli.org/shell-architecture/entrypoint-dispatch/[Entrypoint dispatch]

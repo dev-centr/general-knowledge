@@ -25,7 +25,7 @@ Coding agents split across **layers**. Mixing them up is how teams accidentally 
 
 | **Human shell (DevCentr)**
 | Always-visible, env-aware terminal next to the repo — *not* the agent manager’s PTY
-| DevCentr repository browser terminal + OpenShellOrg env-refresh / shell-host
+| DevCentr repository browser terminal + FreeCLI env-refresh / shell-host
 |===
 
 DevCentr sits **above** these layers: environments, toolchains, MCP/skills/providers, rules/preamble, detect → shop → set up → **hand off**. It should not reimplement the Agent-Control Plane Layout. It **should** keep a first-class human shell with refresh intelligence that agent-manager terminals lack.
@@ -42,7 +42,7 @@ IDE and agent-manager terminals are calibrated for the *agent loop*, not for hum
 
 * Env health / drift chrome
 * A visible **Refresh** that injects the correct shell-specific recipe
-* Preference for OpenShellOrg `env-refresh` / `shell-host` when present
+* Preference for FreeCLI `env-refresh` / `shell-host` when present
 * Repo-scoped history blocks designed for humans
 
 **DevCentr rule:** the repository browser terminal is **always accessible and visible** for the selected repo, independent of whichever agent manager or IDE conversation is active. Humans (and agents pointed at it) interact with PATH, installs, and diagnostics there. Agent managers keep their own traces/approvals; they do not replace DevCentr’s shell intelligence.

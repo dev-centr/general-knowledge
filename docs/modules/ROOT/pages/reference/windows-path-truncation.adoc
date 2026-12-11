@@ -143,7 +143,7 @@ Making the defect visible whenever it happens helps developers clean up their ow
 Process-level repair keeps your current session working, but to stop Windows Explorer from truncating newly launched apps altogether, bring both `User` `PATH` and combined `Machine` + `User` `PATH` back under **2,047 characters**:
 
 . **Remove duplicates and missing directories** from `HKCU\Environment\Path` and `HKLM\...\Environment\Path`.
-. **Consolidate tool shims at the top of `PATH`:** Follow the link:https://docs.opensh.org/open-shell-org/standard-cli-shims/[OpenShellOrg CLI Shims standard (`SH-1`–`SH-17`)] so CLIs register in `%USERPROFILE%\.local\bin` (User) or `%ProgramData%\osh\bin` (Machine), with both the base shim directory and its `auto` subfolder pinned to positions `0` and `1` of `PATH` so they are never truncated.
+. **Consolidate tool shims at the top of `PATH`:** Follow the link:https://docs.freecli.org/freecli/standard-cli-shims/[FreeCLI CLI Shims standard (`SH-1`–`SH-17`)] so CLIs register in `%USERPROFILE%\.local\bin` (User) or `%ProgramData%\osh\bin` (Machine), with both the base shim directory and its `auto` subfolder pinned to positions `0` and `1` of `PATH` so they are never truncated.
 . **Rescue overflowed binaries automatically with Pathman:** Run `pathman extend sync` (or `pathman extend watch`) to auto-shim binaries from overflowed `PATH` directories (and any extra directories added via `pathman extend add`) into `%USERPROFILE%\.local\bin\auto` with precedence-preserving duplicate guards and shim-aware lookup (`pathman which`).
 . **Use short roots or junctions** (such as `Z:\code` or `C:\tools`) instead of deep nested profile paths.
 . **Never use `setx`** to edit `PATH` (it truncates at 1,024 characters). Use link:https://github.com/dev-centr/pathman[**Pathman**], the Registry API (`[Environment]::SetEnvironmentVariable`), or a modern PATH editor that preserves `REG_EXPAND_SZ` and avoids `setx`.
@@ -152,7 +152,7 @@ Process-level repair keeps your current session working, but to stop Windows Exp
 == Related
 
 * link:https://devcentr.org/blog/2026-12-01-surviving-windows-path-truncation-with-overflow-shims[Surviving Windows PATH truncation with overflow shims] — blog post covering top-of-`PATH` shim priority, overflow-only discovery, duplicate guards, and `where.exe` trade-offs
-* link:https://docs.opensh.org/open-shell-org/standard-cli-shims/[OpenShellOrg CLI Shims (`SH-n`)] — canonical shim directory, `.shim.kdl` manifest, and overflow auto-shim standard
+* link:https://docs.freecli.org/freecli/standard-cli-shims/[FreeCLI CLI Shims (`SH-n`)] — canonical shim directory, `.shim.kdl` manifest, and overflow auto-shim standard
 * xref:explanation/infrastructure/shell-env-refresh.adoc[Shell environment refresh] — why running terminals and IDEs keep stale `PATH` values even when not truncated
 * link:https://docs.devcentr.org/tools/agent-rules/agent-harness/[DevCentr agent harness] — runtime architecture and desk UI
 * link:https://github.com/dev-centr/pathman[DevCentr Pathman] — Windows `PATH` management CLI, overflow shim extender, and standalone Explorer PATH fix

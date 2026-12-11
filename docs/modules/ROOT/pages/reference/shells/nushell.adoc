@@ -30,7 +30,7 @@ Tools that require Nushell can treat any of these as strong signals (combine for
 * Parent / current process name: `nu` / `nushell`
 * Invoking shell identity available to child processes (prefer documented Nushell env conventions over guessing)
 
-If the tool is not under Nushell but `nu` is on `PATH`, relaunch inside Nushell (see OpenShellOrg link:https://github.com/openshellorg/nu-require[nu-require]). If Nushell is missing, tell the user the tool requires it, link to https://www.nushell.sh/, and optionally offer install.
+If the tool is not under Nushell but `nu` is on `PATH`, relaunch inside Nushell (see FreeCLI link:https://github.com/FreeCLI/nu-require[nu-require]). If Nushell is missing, tell the user the tool requires it, link to https://www.nushell.sh/, and optionally offer install.
 
 == Related Dev-Centr docs
 

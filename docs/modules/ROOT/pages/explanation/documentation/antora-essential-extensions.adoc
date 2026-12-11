@@ -3,7 +3,7 @@
 :navtitle: Antora essential extensions
 :description: Extensions that should be treated as required until Antora core absorbs them, with upstream proposal links.
 
-This page lists Antora extensions DevCentr / OpenShellOrg / antora-supplemental treat as **essential**: behavior so basic that every docs site we ship should enable it, and that we argue belongs closer to Antora core (or at least in every playbook by default).
+This page lists Antora extensions DevCentr / FreeCLI / antora-supplemental treat as **essential**: behavior so basic that every docs site we ship should enable it, and that we argue belongs closer to Antora core (or at least in every playbook by default).
 
 Playbook URL style (not an extension): set `urls.html_extension_style: indexify` so published pages use folder paths (`…/email/` for `email/index.adoc`). Canonical links and the sitemap follow that URL. Section landings stay `index.adoc` with a **linked parent** in nav (link text = H1); do not use `.Section` + Overview, do not invent `overview.adoc`, and do not advertise `index.html` in prose. See link:https://docs.antora.org/antora/latest/playbook/urls-html-extension-style/[Antora: URL format^] for upstream URL rules.
 

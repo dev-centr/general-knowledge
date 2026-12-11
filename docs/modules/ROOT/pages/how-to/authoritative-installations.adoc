@@ -60,7 +60,7 @@ If multiple workers install tools, use a host-wide install mutex (xref:explanati
 
 . **Shell visibility**
 +
-Plan PATH/shims and env refresh (xref:explanation/infrastructure/shell-env-refresh.adoc[Shell environment refresh]; OpenShellOrg entrypoint dispatch).
+Plan PATH/shims and env refresh (xref:explanation/infrastructure/shell-env-refresh.adoc[Shell environment refresh]; FreeCLI entrypoint dispatch).
 
 == Checklist (release gate)
 

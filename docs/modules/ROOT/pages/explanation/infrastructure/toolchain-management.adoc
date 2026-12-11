@@ -154,9 +154,9 @@ DevCentr’s **Ecosystem Management** vision treats shells, toolchains, and infr
 * xref:explanation/infrastructure/os-install-concurrency.adoc[OS install concurrency] — when agents race host package installs during bootstrap
 * xref:reference/recommended-tools.adoc[Recommended Tools]
 
-== Relation to OpenShellOrg
+== Relation to FreeCLI
 
-The *pain* of wrong-version / wrong-host execution is always a **shell entrypoint** failure. OpenShellOrg owns that slice — auto-install (if needed) and re-exec at invocation — while DevCentr keeps this page as the lifecycle / control-plane canon.
+The *pain* of wrong-version / wrong-host execution is always a **shell entrypoint** failure. FreeCLI owns that slice — auto-install (if needed) and re-exec at invocation — while DevCentr keeps this page as the lifecycle / control-plane canon.
 
 .Sibling altitudes (do not merge the canons)
 [source,mermaid]
@@ -169,7 +169,7 @@ flowchart TB
     Frame[TCF]
     TM --> Proto --> Plane --> Frame
   end
-  subgraph OSO[OpenShellOrg]
+  subgraph OSO[FreeCLI]
     Disp[Entrypoint Dispatch]
     Nu[nu-require / env-refresh]
     Disp --> Nu
@@ -179,10 +179,10 @@ flowchart TB
   Disp -->|auto-install + re-exec| Plane
 ----
 
-* xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and OpenShellOrg]
-* link:https://docs.opensh.org/shell-architecture/entrypoint-dispatch/[Entrypoint Dispatch] (shell-architecture)
-* link:https://github.com/openshellorg/nu-require[nu-require] — re-exec under Nushell
-* link:https://openshellorg.github.io/[OpenShellOrg home]
+* xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and FreeCLI]
+* link:https://docs.freecli.org/shell-architecture/entrypoint-dispatch/[Entrypoint Dispatch] (shell-architecture)
+* link:https://github.com/FreeCLI/nu-require[nu-require] — re-exec under Nushell
+* link:https://freecli.github.io/[FreeCLI home]
 
 == Capabilities checklist (for maintainers)
 
@@ -192,4 +192,4 @@ flowchart TB
 * [ ] Repair plan and apply (idempotent)
 * [ ] Upgrade with rollback to last known-good
 * [ ] CLI and GUI (and ideally IDE) parity
-* [ ] Entrypoint **installs (if needed) and re-execs** under a published pin / engines field (see OpenShellOrg Entrypoint Dispatch)
+* [ ] Entrypoint **installs (if needed) and re-execs** under a published pin / engines field (see FreeCLI Entrypoint Dispatch)
