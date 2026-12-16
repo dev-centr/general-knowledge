@@ -13,6 +13,10 @@ Lookup list for **shipping or adopting** tooling that agents use inside AI studi
 | How to package MCP for studios (marketplace plugin, deeplink, `mcp.json`, skills, thin/fat split)—Composio as case study
 | xref:explanation/infrastructure/studio-mcp-install-strategies.adoc[Explanation]
 
+| **Agent tool protocols (Beyond MCP)**
+| 4-way choice across CLI + Agent Skills (`--json`), Code Mode, UTCP, and Stateless Streamable HTTP MCP (`2026-07-28`), plus Gemini Web Custom Apps remote setup
+| xref:reference/agent-tool-protocols.adoc[Reference]
+
 | **Composio**
 | Hosted multi-app MCP connector plane (Gmail, GitHub, Vercel, …)
 | xref:how-to/composio-mcp-setup.adoc[Setup] · xref:how-to/composio-cloudflare-connection.adoc[Cloudflare] · xref:explanation/infrastructure/composio-and-mcp-connectors.adoc[Stack fit] · xref:home::tools/composio.adoc[Hub]

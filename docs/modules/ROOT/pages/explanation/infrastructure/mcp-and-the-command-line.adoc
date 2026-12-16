@@ -102,6 +102,8 @@ Removing the config entry is what stops the fan-out.
 
 == Related
 
+* xref:reference/agent-tool-protocols.adoc[Agent tool protocols (MCP & alternatives)] compares CLI + Agent Skills, Code Mode, UTCP, and Stateless MCP (`2026-07-28`), including remote Gemini Web Custom Apps setup.
+
 * xref:explanation/infrastructure/studio-mcp-install-strategies.adoc[Studio MCP install strategies] covers marketplace plugins, deeplinks, and `mcp.json` as install paths.
 * xref:explanation/infrastructure/composio-and-mcp-connectors.adoc[Composio and MCP connectors] is the hosted-connector case.
 * xref:how-to/secrets-distribution-cli-mcp.adoc[Secrets distribution (CLI · MCP)] is the path for moving a secret without printing it.

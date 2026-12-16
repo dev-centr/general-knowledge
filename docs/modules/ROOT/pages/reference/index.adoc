@@ -31,6 +31,7 @@ See the Reference section in the left navigation for workspace organization, Git
 * xref:reference/notable-web-ui-designs.adoc[Notable web UI designs] — curated web UI examples with dates added and Wayback Machine archive snapshots
 * xref:reference/modern-web-platform.adoc[Modern web platform & HTML] — MDN HTML Elements reference, Modern Web Guidance skills, and MDN MCP server
 * xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI] — semantic state/action index layer (WebMCP `document.modelContext` and Vercel UI SDK) for interactive web apps
+* xref:reference/agent-tool-protocols.adoc[Agent tool protocols (MCP & alternatives)] — when to use CLI + Agent Skills, Code Mode, UTCP, or Stateless Streamable HTTP MCP (`2026-07-28`), plus Gemini Web Custom Apps remote PC door setup
 * xref:reference/ai-studio-tooling-catalog.adoc[AI studio tooling catalog] — MCP, connectors, control planes, rules (master list)
 * xref:reference/decentralized-video-platforms.adoc[Decentralized video platforms] — PeerTube / Odysee / LBRY-class hosts + Wayback for survey articles
 * xref:reference/google-cloud-oauth-concept-map.adoc[Google Cloud OAuth concept map] — ideal app nouns → Console objects

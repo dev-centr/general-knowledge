@@ -1,0 +1,141 @@
+= Agent tool protocols (MCP & alternatives)
+:description: Decision framework comparing CLI + Agent Skills, Code Mode, UTCP, and Stateless Streamable HTTP MCP (2026-07-28), plus remote Gemini Web Custom Apps configuration.
+:page-audience: Engineers designing agent-drivable tools, local CLIs, APIs, or remote PC connectors
+:page-usage-context: Reference lookup before building an MCP server or choosing an alternative agent integration strategy
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-3.5
+:page-last-edited: 2026-12-16
+:page-created: 2026-12-16
+:page-diataxis: reference
+:page-doc-type: reference
+:page-keywords: MCP, UTCP, Code Mode, Programmatic Tool Calling, Agent Skills, Streamable HTTP, Stateless MCP, 2026-07-28, Gemini Custom Apps, harness-mcp
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience:: {page-audience}
+****
+endif::[]
+
+Exposing every tool as an MCP server wastes context tokens and multiplies idle background processes. In 2026, agent tooling divides into four distinct protocols—each optimal for a specific execution surface and trust boundary.
+
+image::agent-tool-protocols-decision.svg[Decision tree across CLI + Agent Skills and Code Mode and UTCP and Stateless MCP]
+
+== Comparison matrix
+
+[cols="1,2,2,1,2", options="header"]
+|===
+| Strategy | Primary transport & discovery | Token & runtime cost | Stateful? | When to choose
+
+| **CLI + Agent Skills**
+| FreeCLI `--json` + `help.sdl`; progressive disclosure via `SKILL.md`
+| Near zero idle overhead; skill loaded on match; one-shot process exit
+| No
+| Local dev tools, desktop apps, and scripts called by any shell-capable local harness
+
+| **Code Mode / PTC**
+| Minimal `search` + `execute` pair writing TS/Python against typed SDKs in a sandbox
+| ~1k schema tokens vs 100k–1M+; intermediate data stays out of LLM context
+| Sandbox per run
+| Large REST/GraphQL APIs (100+ endpoints), batch filtering, multi-step loops
+
+| **UTCP**
+| Static JSON manual (`utcp.json`) describing native HTTP, WebSocket, GraphQL, or CLI endpoints
+| Low schema footprint; direct client-to-endpoint calls with zero proxy server
+| No
+| Services that already expose clean HTTP/WebSocket/CLI endpoints directly
+
+| **Stateless MCP (`2026-07-28`)**
+| Streamable HTTP (`POST /mcp`) + HTTPS + OAuth 2.0 PKCE / RFC 7591 DCR (AAIF standard)
+| Upfront tool list per connected client; horizontal scale without session affinity
+| **No** (drops mandatory `initialize` / `Mcp-Session-Id`)
+| Remote web chats without a shell (`gemini.google.com`, `claude.ai`), strict secret-isolation boundaries (`envsafe`), and hosted OAuth SaaS
+|===
+
+== 1. CLI + Agent Skills (`--json` + `SKILL.md`)
+
+For any tool running on the same workstation as a coding harness (Antigravity, Cursor, Claude Code, Codex, OpenCode, Hermes, Grok Bot):
+
+* Expose deterministic verbs following xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[FreeCLI] (`--json` output, `help.sdl` via `prohelp`, registered shim in `~/.local/bin/`).
+* Ship a concise `SKILL.md` whose YAML `description` contains trigger words so the harness loads instructions on demand via progressive disclosure.
+* Avoid registering local-CLI wrapper MCPs (`rundock mcp`, `dropin mcp`, desktop-app wrappers) in local harness `mcp_config.json` files—they duplicate shell capabilities while charging upfront schema tokens on every turn.
+
+== 2. Code Mode / Programmatic Tool Calling
+
+When an integration spans hundreds of endpoints or requires looping over paginated/large datasets:
+
+* Instead of registering 100+ individual JSON schemas, expose a compact **`search` + `execute`** pair (or typed TypeScript/Python SDK docs) where the model writes short scripts executed inside a sandbox.
+* Loops, joins, and filtering stay inside the sandbox runtime instead of flooding the prompt history.
+
+== 3. Universal Tool Calling Protocol (UTCP)
+
+UTCP lets existing services publish a lightweight static JSON manual mapping each capability directly to native protocols (REST `GET`/`POST`, WebSocket, GraphQL, or CLI invocations):
+
+* Eliminates custom wrapper/proxy daemons when the agent runtime already understands the underlying protocol.
+* Best suited for internal APIs and OpenAPI-backed services where adding an MCP middleware layer brings operational cost without security benefit.
+
+== 4. Stateless MCP (`2026-07-28`)
+
+Under the Linux Foundation's Agentic AI Foundation (AAIF), the **`2026-07-28` MCP specification** turns Streamable HTTP MCP stateless:
+
+* Clients no longer require a stateful `initialize` handshake or sticky `Mcp-Session-Id` routing on every request (`tools/list`, `tools/call`, and `ping` are directly stateless `POST /mcp` calls).
+* **Reserved DevCentr MCP use cases:**
+  . **Remote web chats without a local shell** — `dev-centr/harness-mcp` gives remote chats (Gemini Web, Claude Web) controlled file editing, search/patch, and CLI/shell execution on a dev workstation.
+  . **Strict secret-isolation schemas** — `dev-centr/envsafe` exposes `from_env` / `from_file` slots and omits any inline `value` argument so a secret cannot appear in model tool arguments or stdout (`xref:how-to/secrets-distribution-cli-mcp.adoc[Secrets distribution]`).
+  . **Hosted SaaS connectors** — multi-tenant OAuth integrations (`context7`, `cloudflare`, `composio`, `vercel`).
+
+== Driving a local dev PC from Gemini Web Custom Apps
+
+Conflicting guidance online stems from older documentation: legacy SSE transport and local `stdio` commands **cannot** be called by `gemini.google.com` or `claude.ai`. As of 2026, Gemini Web supports custom remote MCP servers via **Settings → Connected Apps → Custom apps → Add a custom app** when the server satisfies all four requirements:
+
+1. **Streamable HTTP endpoint over public HTTPS** — e.g., `https://<your-host>/mcp` fronted by a Cloudflare Tunnel forwarding to `harness-mcp serve` on loopback (`127.0.0.1:8765`).
+2. **Stateless HTTP readiness** — support `MCP-Protocol-Version: 2026-07-28` (and `2025-06-18` fallback) over `POST /mcp`, plus CORS `OPTIONS` headers.
+3. **OAuth 2.0 discovery & PKCE** — advertise `/.well-known/oauth-protected-resource` (RFC 9728), `/.well-known/oauth-authorization-server` (RFC 8414), PKCE (`S256`), and RFC 7591 Dynamic Client Registration (`POST /oauth/register`) alongside pre-registered redirects such as `https://vertexaisearch.cloud.google.com/oauth-redirect` and `https://gemini.google.com/oauth/callback`.
+4. **Local approval safety** — bind the machine `pairCode` on `/oauth/approve`, restrict file tools (`file_list`, `file_read`, `file_write`, `file_patch`, `file_search`, `file_delete`) to explicit `root add` folders, and queue escalated shell commands (`sudo`, `gsudo`, `runas`).
+
+NOTE: **Never register `harness-mcp` in local coding harnesses** (`~/.gemini/*/mcp_config.json`, `~/.cursor/mcp.json`, Claude Code, Codex, OpenCode, Hermes, Grok Bot). Local harnesses already have direct shell + filesystem access; installing remote/local wrapper MCPs locally only wastes context tokens.
+
+== Protocol audit across DevCentr tools
+
+[cols="1,1,2", options="header"]
+|===
+| Project | Primary agent protocol | Rationale
+
+| `dev-centr/harness-mcp`
+| Stateless Streamable HTTP MCP (`2026-07-28`)
+| Remote-only door for shell-less web chats (Gemini Web Custom Apps, Claude Web) to access files, CLI/shell jobs, and rules.
+
+| `dev-centr/envsafe`
+| CLI (`--stdin` / `--from-env`) + optional `mcp`
+| Keeps `mcp` specifically for schemas where an argument slot for secret literals must be physically impossible.
+
+| `dev-centr/chat-atlas`
+| CLI (`--json`) + Skill (`chat-atlas`)
+| Local FTS5 + chained vector search runs in milliseconds as a one-shot CLI; Named Pipe serves Vibrato GUI.
+
+| `Desktop-Tooling/notorious`
+| CLI (`--json`) + Skill (`notorious`)
+| Direct CRUD, search, sticky launch, and checklist state via CLI without keeping a local MCP daemon loaded.
+
+| `dev-centr/vibrato`
+| CLI (`--json`) + Skill (`vibrato`) + `tasks.sdl`
+| Exposes workspace status, repos, tools, `helpersd`, and live Tasks updates without local MCP overhead.
+
+| `dev-centr/rundock`
+| Read-only `registry.json` + CLI (`-json`) + Skill
+| Default local workflow uses `registry.json` + `rundock` CLI; `rundock mcp` stays optional only for shell-less hosts.
+
+| `dev-centr/dropin`
+| CLI (`--json`) + Skill (`dropin`)
+| `dropin mcp` is deprecated in favor of direct `dropin --json` commands talking to the resident engine.
+
+| `dev-centr/harness`
+| One-shot CLI (`--json`) + ACP + HTTP `/api/session/*`
+| Direct CLI and ACP replace routine local `harness mcp` use.
+|===
+
+== Related
+
+* xref:explanation/infrastructure/mcp-and-the-command-line.adoc[MCP and the command line]
+* xref:reference/ai-studio-tooling-catalog.adoc[AI studio tooling catalog]
+* xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI (WebMCP)]

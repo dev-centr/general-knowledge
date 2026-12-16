@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title-protocols desc-protocols">
+  <title id="title-protocols">Agent Tool Protocols Decision Tree</title>
+  <desc id="desc-protocols">Decision flowchart comparing CLI + Agent Skills, Code Mode, UTCP, and Stateless Streamable HTTP MCP (2026-07-28).</desc>
+  <style>
+    :root {
+      --themed-svg-protocol-canvas: #ffffff;
+      --themed-svg-protocol-surface-primary: #f8fafc;
+      --themed-svg-protocol-surface-secondary: #eff6ff;
+      --themed-svg-protocol-surface-accent: #ecfdf5;
+      --themed-svg-protocol-surface-warn: #fffbeb;
+      --themed-svg-protocol-surface-mcp: #f5f3ff;
+      --themed-svg-protocol-text-primary: #0f172a;
+      --themed-svg-protocol-text-muted: #475569;
+      --themed-svg-protocol-border-primary: #cbd5e1;
+      --themed-svg-protocol-edge: #64748b;
+      --themed-svg-protocol-accent-primary: #2563eb;
+      --themed-svg-protocol-accent-cli: #059669;
+      --themed-svg-protocol-accent-code: #d97706;
+      --themed-svg-protocol-accent-utcp: #0284c7;
+      --themed-svg-protocol-accent-mcp: #7c3aed;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --themed-svg-protocol-canvas: #0b1120;
+        --themed-svg-protocol-surface-primary: #111827;
+        --themed-svg-protocol-surface-secondary: #172554;
+        --themed-svg-protocol-surface-accent: #064e3b;
+        --themed-svg-protocol-surface-warn: #451a03;
+        --themed-svg-protocol-surface-mcp: #2e1065;
+        --themed-svg-protocol-text-primary: #f1f5f9;
+        --themed-svg-protocol-text-muted: #94a3b8;
+        --themed-svg-protocol-border-primary: #334155;
+        --themed-svg-protocol-edge: #94a3b8;
+        --themed-svg-protocol-accent-primary: #60a5fa;
+        --themed-svg-protocol-accent-cli: #34d399;
+        --themed-svg-protocol-accent-code: #fbbf24;
+        --themed-svg-protocol-accent-utcp: #38bdf8;
+        --themed-svg-protocol-accent-mcp: #a78bfa;
+      }
+    }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .bg { fill: var(--themed-svg-protocol-canvas, #ffffff); }
+    .node { fill: var(--themed-svg-protocol-surface-primary, #f8fafc); stroke: var(--themed-svg-protocol-border-primary, #cbd5e1); stroke-width: 1.5; }
+    .root-node { fill: var(--themed-svg-protocol-surface-secondary, #eff6ff); stroke: var(--themed-svg-protocol-accent-primary, #2563eb); stroke-width: 2; }
+    .cli-node { fill: var(--themed-svg-protocol-surface-accent, #ecfdf5); stroke: var(--themed-svg-protocol-accent-cli, #059669); stroke-width: 2; }
+    .code-node { fill: var(--themed-svg-protocol-surface-warn, #fffbeb); stroke: var(--themed-svg-protocol-accent-code, #d97706); stroke-width: 2; }
+    .utcp-node { fill: var(--themed-svg-protocol-surface-secondary, #eff6ff); stroke: var(--themed-svg-protocol-accent-utcp, #0284c7); stroke-width: 2; }
+    .mcp-node { fill: var(--themed-svg-protocol-surface-mcp, #f5f3ff); stroke: var(--themed-svg-protocol-accent-mcp, #7c3aed); stroke-width: 2; }
+    .title { fill: var(--themed-svg-protocol-text-primary, #0f172a); font-size: 18px; font-weight: 700; }
+    .heading { fill: var(--themed-svg-protocol-text-primary, #0f172a); font-size: 14px; font-weight: 700; }
+    .body { fill: var(--themed-svg-protocol-text-muted, #475569); font-size: 12px; }
+    .edge-label { fill: var(--themed-svg-protocol-text-muted, #475569); font-size: 11px; font-weight: 600; }
+    .edge { fill: none; stroke: var(--themed-svg-protocol-edge, #64748b); stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--themed-svg-protocol-edge, #64748b)" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="540" rx="12" />
+
+  <text class="title" x="32" y="40">Choosing an Agent Tool Protocol (Beyond MCP)</text>
+  <text class="body" x="32" y="62">Match the caller environment, API size, and trust boundary before writing a server.</text>
+
+  <!-- Root decision -->
+  <rect class="root-node" x="310" y="88" width="340" height="62" rx="10" />
+  <text class="heading" x="480" y="114" text-anchor="middle">1. Does caller have a local shell or remote-only?</text>
+  <text class="body" x="480" y="134" text-anchor="middle">Evaluate execution surface and trust boundary first</text>
+
+  <!-- Edges from root -->
+  <path class="edge" d="M 380 150 L 380 185 L 250 185 L 250 220" marker-end="url(#arrow)" />
+  <text class="edge-label" x="260" y="178">Local coding harness / terminal access</text>
+
+  <path class="edge" d="M 580 150 L 580 185 L 780 185 L 780 220" marker-end="url(#arrow)" />
+  <text class="edge-label" x="595" y="178">No local shell OR strict boundary</text>
+
+  <!-- Left branch gate -->
+  <rect class="node" x="70" y="222" width="360" height="60" rx="10" />
+  <text class="heading" x="250" y="246" text-anchor="middle">2. Workload shape on local harness</text>
+  <text class="body" x="250" y="266" text-anchor="middle">App/CLI task vs 100+ endpoints vs direct REST/WS API</text>
+
+  <!-- Three leaf edges from local branch -->
+  <path class="edge" d="M 140 282 L 140 315 L 122 315 L 122 350" marker-end="url(#arrow)" />
+  <text class="edge-label" x="38" y="328">Local app / CLI</text>
+
+  <path class="edge" d="M 250 282 L 250 350" marker-end="url(#arrow)" />
+  <text class="edge-label" x="256" y="328">Loops / large API</text>
+
+  <path class="edge" d="M 360 282 L 360 315 L 555 315 L 555 350" marker-end="url(#arrow)" />
+  <text class="edge-label" x="425" y="308">Direct HTTP / WS / CLI</text>
+
+  <!-- Leaf 1: CLI + Agent Skills -->
+  <rect class="cli-node" x="24" y="352" width="198" height="148" rx="10" />
+  <text class="heading" x="123" y="378" text-anchor="middle">CLI + Agent Skills</text>
+  <text class="body" x="38" y="402">• FreeCLI --json + help.sdl</text>
+  <text class="body" x="38" y="422">• Progressive SKILL.md</text>
+  <text class="body" x="38" y="442">• Zero schema token bloat</text>
+  <text class="body" x="38" y="462">• Zero daemon fan-out</text>
+  <text class="body" x="38" y="484">chat-atlas, notorious, vibrato</text>
+
+  <!-- Leaf 2: Code Mode -->
+  <rect class="code-node" x="238" y="352" width="198" height="148" rx="10" />
+  <text class="heading" x="337" y="378" text-anchor="middle">Code Mode / PTC</text>
+  <text class="body" x="252" y="402">• search + execute pair</text>
+  <text class="body" x="252" y="422">• Sandboxed TS / Python SDK</text>
+  <text class="body" x="252" y="442">• 100+ endpoints (~1k tok)</text>
+  <text class="body" x="252" y="462">• Loops stay out of context</text>
+  <text class="body" x="252" y="484">Cloudflare APIs, ETL batches</text>
+
+  <!-- Leaf 3: UTCP -->
+  <rect class="utcp-node" x="452" y="352" width="198" height="148" rx="10" />
+  <text class="heading" x="551" y="378" text-anchor="middle">UTCP Manual</text>
+  <text class="body" x="466" y="402">• Static JSON endpoint map</text>
+  <text class="body" x="466" y="422">• Calls REST / WS directly</text>
+  <text class="body" x="466" y="442">• Zero middleware proxy</text>
+  <text class="body" x="466" y="462">• OpenAPI-to-tool mapping</text>
+  <text class="body" x="466" y="484">Native HTTP microservices</text>
+
+  <!-- Right branch node -->
+  <rect class="node" x="650" y="222" width="276" height="60" rx="10" />
+  <text class="heading" x="788" y="246" text-anchor="middle">Remote Web Chat / Secret Gate</text>
+  <text class="body" x="788" y="266" text-anchor="middle">Gemini Web, SaaS OAuth, or envsafe</text>
+
+  <path class="edge" d="M 788 282 L 788 350" marker-end="url(#arrow)" />
+  <text class="edge-label" x="796" y="328">Real trust boundary</text>
+
+  <!-- Leaf 4: Stateless MCP -->
+  <rect class="mcp-node" x="668" y="352" width="268" height="148" rx="10" />
+  <text class="heading" x="802" y="378" text-anchor="middle">Stateless MCP (2026-07-28)</text>
+  <text class="body" x="682" y="402">• Streamable HTTP + HTTPS</text>
+  <text class="body" x="682" y="422">• Drops stateful initialize</text>
+  <text class="body" x="682" y="442">• OAuth 2.0 PKCE + DCR</text>
+  <text class="body" x="682" y="462">• Secret omission (envsafe)</text>
+  <text class="body" x="682" y="484">harness-mcp, envsafe, Context7</text>
+</svg>
