@@ -1,7 +1,7 @@
 = Cloudflare Access for static sites
 :description: Put Cloudflare Access in front of a static member site, sign GitHub readers in with Private Docs Login, and add people without creating Cloudflare dashboard users.
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
-:page-last-edited: 2026-12-01
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini
+:page-last-edited: 2026-12-19
 
 Use this when a **static** site (Antora, MkDocs, Docusaurus, a Pages Direct Upload) must be member-only. Why the lock belongs at the edge, and how org membership is checked: xref:explanation/infrastructure/access-in-front-of-static-sites.adoc[Access in front of static sites].
 
@@ -26,13 +26,43 @@ Zero Trust may already exist on the account (a team domain like `https://<team-n
 [[github-consent-other-orgs]]
 == Private Docs Login
 
-GitHub and GitLab readers sign in through **Private Docs Login**. It is one OpenID Connect issuer. A GitHub organization opts in by installing that GitHub App (owned by the antora-supplemental organization). A GitLab group opts in by inviting the configured user. GitLab does not install apps the way GitHub does, so belonging to a group is not itself an opt-in.
+GitHub and GitLab readers sign in through **Private Docs Login**. It is an OpenID Connect issuer. For external organizations, **self-hosting your own issuer (Option 1) is recommended**. DevCentr also operates a hosted issuer at `https://login.devcentr.org` (Option 2) primarily for DevCentr and related organizations. The published GitHub App is owned by the `dev-centr` organization. A GitLab group opts in by inviting the configured user; belonging to a group is not itself an opt-in.
 
-Steps and the groups-claim shape (`github:<host>:<org>`, `gitlab:<host>:<group path>`): https://docs.devcentr.org/tools/private-docs-login/how-to/[How to host the issuer].
+[cols="1,2,2",options="header"]
+|===
+| Aspect | Option 1: Self-host your own issuer (recommended) | Option 2: Hosted `login.devcentr.org` (DevCentr & related orgs)
 
-. An owner installs the GitHub App, or invites the GitLab opt-in user.
-. In Zero Trust, add a generic **OpenID Connect** identity provider pointed at the issuer. Auth URL `{issuer}/authorize`, token URL `{issuer}/token`, certificate URL `{issuer}/jwks`, scope `openid`.
-. Allow when the groups claim contains the prefixed organization or group.
+| **Trust & privacy**
+| Sign-in metadata, OAuth callbacks, and membership checks stay entirely on your domain and host.
+| Sign-in redirects and membership checks pass through DevCentr's Worker and D1 state store. Documentation traffic itself still goes straight to your site.
+
+| **Availability & blast radius**
+| Your uptime depends only on your own host and GitHub/GitLab.
+| Operated primarily for DevCentr and related orgs without a multi-tenant SLA. If `login.devcentr.org` is down or retired, every relying site stops issuing new logins.
+
+| **Setup & maintenance**
+| Clone `dev-centr/private-docs-login`, run `private-docs-login github-manifest`, deploy Node or Cloudflare Workers, and rotate your signing key.
+| Install the published GitHub App once per org and register your site at `https://login.devcentr.org/register`. No server to run.
+
+| **Custom domain & GHES**
+| Supports your own issuer domain, GitHub Enterprise Server, and custom claims.
+| Fixed to `login.devcentr.org` and `github.com`.
+
+| **Org & GitHub Team scoping**
+| Full control over static clients, `/register`, org claims, and GitHub Team claims.
+| Supports org-scoped (`github:github.com:<org>`) and optional GitHub Team-scoped (`github:github.com:<org>/<team-slug>`) clients without exposing unrelated teams.
+
+| **Main risk**
+| Operational duty to keep the issuer running and rotate secrets.
+| Third-party trust dependency, shared outage/deprecation risk, and sign-in metadata passing through DevCentr's host.
+|===
+
+Steps and the groups-claim shape (`github:<host>:<org>`, `github:<host>:<org>/<team-slug>`, `gitlab:<host>:<group path>`): https://docs.devcentr.org/tools/private-docs-login/how-to/[How to host the issuer].
+
+. Self-host the issuer and register its GitHub App (Option 1), **or** for DevCentr and related orgs install the published GitHub App once per org (Option 2) or invite the GitLab opt-in user.
+. Register the site at `{issuer}/register` (when enabled) or in issuer config to get a client id and secret.
+. In Zero Trust, add a generic **OpenID Connect** identity provider pointed at the issuer. Auth URL `{issuer}/authorize`, token URL `{issuer}/token`, certificate URL `{issuer}/jwks`, scope `openid email`, PKCE enabled, email claim `email`, custom claim `groups`.
+. Allow when the groups claim matches `github:github.com:<org>` or `github:github.com:<org>/<team-slug>` (or the GitLab group prefix).
 . Then create Access applications on the hostnames.
 
 Adding that client does not edit an identity provider that is already serving a hostname. Switching a live team is a separate change.
@@ -113,7 +143,7 @@ Do this **after** the OpenID Connect identity provider and Allow policy exist.
 
 . Open **Zero Trust** -> **Access** -> **Applications** -> **Add an application**.
 . Choose **Self-hosted**.
-. Application name: something operators will recognize (`Team docs`).
+. Application name: `<Org> Private Docs` (e.g., `DevCentr Private Docs`). Avoid `(Access)` suffixes — Access is implied here.
 . Public hostname: the custom domain. Repeat for `pages.dev`.
 . Session duration: hours to a day is typical for docs; shorter if the content is sensitive.
 . Attach the Allow policy from the previous section.

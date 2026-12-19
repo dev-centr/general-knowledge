@@ -1,7 +1,7 @@
 = Access in front of static sites
 :description: Why member-only docs stay static (Antora, MkDocs, Docusaurus) and put Cloudflare Access on the hostname instead of rewriting the site as an app. GitHub login is Private Docs Login.
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
-:page-last-edited: 2026-12-01
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini
+:page-last-edited: 2026-12-19
 
 Static documentation generators do not log people in. They emit HTML, CSS, and a search index. **Privacy is a hosting job:** put an identity-aware reverse proxy on the hostname so unauthenticated requests never see those files.
 
@@ -53,9 +53,11 @@ Orange-cloud (proxied) DNS is required so Access can intercept the request. Grey
 [[preferred-login]]
 == Private Docs Login
 
-The gate is one OpenID Connect issuer, Private Docs Login. A GitHub organization opts in by installing that one GitHub App, published by the antora-supplemental organization. A GitLab group opts in by inviting the configured user. GitLab does not ship a GitHub-style installation, and a group the person merely belongs to is not opted in. The ID token lists those organizations and groups with a forge prefix (`github:<host>:<org>`, `gitlab:<host>:<group path>`) plus a `forge` claim.
+The gate is an OpenID Connect issuer, Private Docs Login. For external organizations, **self-hosting your own issuer (Option 1)** is recommended so sign-in metadata and membership checks stay entirely on your own domain. DevCentr also operates a hosted issuer at `https://login.devcentr.org` (Option 2) primarily for DevCentr and related organizations; its GitHub App is owned by the `dev-centr` organization. A GitLab group opts in by inviting the configured user. GitLab does not ship a GitHub-style installation, and a group the person merely belongs to is not opted in.
 
-Cloudflare Access is one client of that issuer: a generic OIDC identity provider. The issuer's listen address and public URL are configuration, so Access is not the required host. Operator steps: https://docs.devcentr.org/tools/private-docs-login/how-to/[How to host the issuer]. Registering the client does not replace an identity provider that is already in use.
+The ID token lists opted-in organizations and groups with a forge prefix (`github:<host>:<org>`, `github:<host>:<org>/<team-slug>`, `gitlab:<host>:<group path>`) plus a `forge` claim. When using self-service `/register` with an optional GitHub team slug, one org-level GitHub App installation can gate multiple team-specific documentation sites while emitting **only** the single org or team claim registered for that site.
+
+Cloudflare Access is one client of that issuer: a generic OIDC identity provider. The issuer's listen address and public URL are configuration, so Access is not the required host. Operator steps and the self-hosted vs hosted comparison table: https://docs.devcentr.org/tools/private-docs-login/how-to/[How to host the issuer]. Registering the client does not replace an identity provider that is already in use.
 
 [[how-github-org-membership]]
 == How login learns org membership
