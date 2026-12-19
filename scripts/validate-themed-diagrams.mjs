@@ -65,8 +65,8 @@ for (const [dependency, expected] of [
     fail(packagePath, `${dependency} must be pinned to ${expected}`);
   }
 }
-if (!packageJson.devDependencies?.['@dev-centr/plantuml-svg-css-vars']) {
-  fail(packagePath, '@dev-centr/plantuml-svg-css-vars must be declared');
+if (!packageJson.devDependencies?.['@devcentr/plantuml-svg-css-vars']) {
+  fail(packagePath, '@devcentr/plantuml-svg-css-vars must be declared');
 }
 
 function validateSvg(path, mode) {

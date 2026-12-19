@@ -161,4 +161,4 @@ The problems compose but do not merge.
 * xref:explanation/infrastructure/vcs-over-fs-editions.adoc[VCS over FS editions]
 * xref:explanation/infrastructure/git-semantic-boundaries.adoc[Git's file-shaped change model]
 * link:https://connectome-fs.github.io/docs/connectome-fs/0.1/explanation/model/[Connectome model]
-* link:https://docs.freecli.org/shell-architecture/entrypoint-dispatch/[Entrypoint dispatch]
+* link:https://docs.freecli.org/shell-architecture/entrypoint-dispatch.html[Entrypoint dispatch]

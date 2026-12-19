@@ -83,7 +83,7 @@ Pairs with dmg/pkg first install and xref:explanation/architecture/automatic-upd
 == Shell-visible installs
 
 macOS does not auto-refresh every terminal's `PATH` when pkg edits `/etc/paths.d`.
-FreeCLI link:https://docs.freecli.org/shell-architecture/shell-host-and-env-refresh/[env refresh] and Dev-Centr xref:explanation/infrastructure/shell-env-refresh.adoc[Shell environment refresh] treat post-install discovery as part of the install contract—not an afterthought.
+FreeCLI link:https://docs.freecli.org/shell-architecture/shell-host-and-env-refresh.html[env refresh] and Dev-Centr xref:explanation/infrastructure/shell-env-refresh.adoc[Shell environment refresh] treat post-install discovery as part of the install contract—not an afterthought.
 
 == Related
 

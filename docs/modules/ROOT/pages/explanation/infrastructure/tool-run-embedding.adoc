@@ -11,7 +11,7 @@ When an agent compiles (or runs any long tool), **do not** treat stderr scrollba
 
 FreeCLI defines a **Tool Run** bus: structured diagnostics in, short CLI stub + magic link out, shared daemon for history, embeddable library for host chrome.
 
-Canon: link:https://docs.freecli.org/shell-architecture/tool-run-diagnostics/[Tool runs and diagnostics] · link:https://docs.freecli.org/shell-architecture/command-channels/[Command channels].
+Canon: link:https://docs.freecli.org/shell-architecture/tool-run-diagnostics.html[Tool runs and diagnostics] · link:https://docs.freecli.org/shell-architecture/command-channels.html[Command channels].
 
 == What Dev-Centr should do
 

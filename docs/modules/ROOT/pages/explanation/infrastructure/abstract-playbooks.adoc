@@ -18,8 +18,8 @@ link:https://github.com/dev-centr/scriptbook/blob/main/spec/playbook-profile.ado
 link:https://github.com/dev-centr/scriptbook/blob/main/spec/host-awareness.adoc[Host Awareness]
 
 FreeCLI cousins::
-link:https://docs.freecli.org/shell-architecture/playtime-at-the-shell-boundary/[PlayTime at the shell boundary] ·
-link:https://docs.freecli.org/shell-architecture/argv-as-execution-currency/[Argv as execution currency]
+link:https://docs.freecli.org/shell-architecture/playtime-at-the-shell-boundary.html[PlayTime at the shell boundary] ·
+link:https://docs.freecli.org/shell-architecture/argv-as-execution-currency.html[Argv as execution currency]
 
 == The idea in one kitchen
 

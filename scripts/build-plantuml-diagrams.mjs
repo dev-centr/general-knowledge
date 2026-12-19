@@ -14,7 +14,7 @@ import {
   plantumlBindingsForSvg,
   plantumlComponentBindings,
   plantumlSequenceBindings,
-} from '@dev-centr/plantuml-svg-css-vars';
+} from '@devcentr/plantuml-svg-css-vars';
 
 const check = process.argv.includes('--check');
 const root = resolve(import.meta.dirname, '..');

@@ -180,7 +180,7 @@ flowchart TB
 ----
 
 * xref:explanation/infrastructure/devcentr-and-openshellorg.adoc[Dev-Centr and FreeCLI]
-* link:https://docs.freecli.org/shell-architecture/entrypoint-dispatch/[Entrypoint Dispatch] (shell-architecture)
+* link:https://docs.freecli.org/shell-architecture/entrypoint-dispatch.html[Entrypoint Dispatch] (shell-architecture)
 * link:https://github.com/FreeCLI/nu-require[nu-require] — re-exec under Nushell
 * link:https://freecli.github.io/[FreeCLI home]
 
