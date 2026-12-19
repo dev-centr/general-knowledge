@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title-protorpc desc-protorpc">
+  <title id="title-protorpc">protorpc Multi-Transport IPC and Compile-Time UI Test Probe Architecture</title>
+  <desc id="desc-protorpc">Architecture diagram showing dew, dui, vibrato, and harness connecting through CTFE-validated protorpc wire encoding and an auto:// locality router to mem://, Windows Named Pipe or Unix Domain Socket IPC, and remote gRPC HTTP/2.</desc>
+  <style>
+    :root {
+      --themed-svg-protorpc-canvas: #ffffff;
+      --themed-svg-protorpc-surface-primary: #f8fafc;
+      --themed-svg-protorpc-surface-app: #eff6ff;
+      --themed-svg-protorpc-surface-ctfe: #fffbeb;
+      --themed-svg-protorpc-surface-core: #f5f3ff;
+      --themed-svg-protorpc-surface-local: #ecfdf5;
+      --themed-svg-protorpc-surface-remote: #f0f9ff;
+      --themed-svg-protorpc-text-primary: #0f172a;
+      --themed-svg-protorpc-text-muted: #475569;
+      --themed-svg-protorpc-border-primary: #cbd5e1;
+      --themed-svg-protorpc-edge: #64748b;
+      --themed-svg-protorpc-accent-app: #2563eb;
+      --themed-svg-protorpc-accent-ctfe: #d97706;
+      --themed-svg-protorpc-accent-core: #7c3aed;
+      --themed-svg-protorpc-accent-local: #059669;
+      --themed-svg-protorpc-accent-remote: #0284c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --themed-svg-protorpc-canvas: #0b1120;
+        --themed-svg-protorpc-surface-primary: #111827;
+        --themed-svg-protorpc-surface-app: #172554;
+        --themed-svg-protorpc-surface-ctfe: #451a03;
+        --themed-svg-protorpc-surface-core: #2e1065;
+        --themed-svg-protorpc-surface-local: #064e3b;
+        --themed-svg-protorpc-surface-remote: #0c4a6e;
+        --themed-svg-protorpc-text-primary: #f1f5f9;
+        --themed-svg-protorpc-text-muted: #94a3b8;
+        --themed-svg-protorpc-border-primary: #334155;
+        --themed-svg-protorpc-edge: #94a3b8;
+        --themed-svg-protorpc-accent-app: #60a5fa;
+        --themed-svg-protorpc-accent-ctfe: #fbbf24;
+        --themed-svg-protorpc-accent-core: #a78bfa;
+        --themed-svg-protorpc-accent-local: #34d399;
+        --themed-svg-protorpc-accent-remote: #38bdf8;
+      }
+    }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .bg { fill: var(--themed-svg-protorpc-canvas, #ffffff); }
+    .box { fill: var(--themed-svg-protorpc-surface-primary, #f8fafc); stroke: var(--themed-svg-protorpc-border-primary, #cbd5e1); stroke-width: 1.5; }
+    .app-box { fill: var(--themed-svg-protorpc-surface-app, #eff6ff); stroke: var(--themed-svg-protorpc-accent-app, #2563eb); stroke-width: 2; }
+    .ctfe-box { fill: var(--themed-svg-protorpc-surface-ctfe, #fffbeb); stroke: var(--themed-svg-protorpc-accent-ctfe, #d97706); stroke-width: 2; stroke-dasharray: 6 4; }
+    .core-box { fill: var(--themed-svg-protorpc-surface-core, #f5f3ff); stroke: var(--themed-svg-protorpc-accent-core, #7c3aed); stroke-width: 2; }
+    .local-box { fill: var(--themed-svg-protorpc-surface-local, #ecfdf5); stroke: var(--themed-svg-protorpc-accent-local, #059669); stroke-width: 2; }
+    .remote-box { fill: var(--themed-svg-protorpc-surface-remote, #f0f9ff); stroke: var(--themed-svg-protorpc-accent-remote, #0284c7); stroke-width: 2; }
+    .title { fill: var(--themed-svg-protorpc-text-primary, #0f172a); font-size: 18px; font-weight: 700; }
+    .subtitle { fill: var(--themed-svg-protorpc-text-muted, #475569); font-size: 12px; }
+    .heading { fill: var(--themed-svg-protorpc-text-primary, #0f172a); font-size: 14px; font-weight: 700; }
+    .body { fill: var(--themed-svg-protorpc-text-muted, #475569); font-size: 11.5px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--themed-svg-protorpc-text-primary, #0f172a); font-size: 11px; font-weight: 600; }
+    .edge-label { fill: var(--themed-svg-protorpc-text-muted, #475569); font-size: 10.5px; font-weight: 600; }
+    .edge { fill: none; stroke: var(--themed-svg-protorpc-edge, #64748b); stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--themed-svg-protorpc-edge, #64748b)" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="440" />
+
+  <text class="title" x="32" y="38">protorpc: Multi-Transport IPC &amp; Compile-Time UI Test Probe</text>
+  <text class="subtitle" x="32" y="58">Shared Protobuf wire contract across dew, dui, vibrato, and harness with CTFE gating and weak-hardware opt-out</text>
+
+  <!-- Column 1: Apps & UI Surfaces -->
+  <rect class="app-box" x="32" y="92" width="210" height="196" rx="10" />
+  <text class="heading" x="50" y="120">Apps &amp; UI Runtime</text>
+  <text class="body" x="50" y="146">• dew (dew.probe)</text>
+  <text class="body" x="50" y="168">• dui (dui.probe / DuiProbeHost)</text>
+  <text class="body" x="50" y="190">• vibrato (ui_probe + UI thread)</text>
+  <text class="body" x="50" y="212">• harness (rpc-serve / rpc-call)</text>
+  <line x1="50" y1="228" x2="224" y2="228" stroke="var(--themed-svg-protorpc-border-primary, #cbd5e1)" stroke-width="1" />
+  <text class="body" x="50" y="249">Stable UI anchors:</text>
+  <text class="mono" x="50" y="269">@probeAnchor("nav.infra")</text>
+
+  <!-- Compile-time Gate Box -->
+  <rect class="ctfe-box" x="32" y="314" width="210" height="94" rx="10" />
+  <text class="heading" x="50" y="340">Compile-Time Switches</text>
+  <text class="mono" x="50" y="364">UiTestProbe / DewTestProbe</text>
+  <text class="body" x="50" y="381">Enforces AssertTestableUi (CTFE)</text>
+  <text class="mono" x="50" y="399">DewNoRemote / ProtorpcNoNetwork</text>
+
+  <!-- Column 2: protorpc Core -->
+  <rect class="core-box" x="310" y="114" width="236" height="230" rx="10" />
+  <text class="heading" x="328" y="144">protorpc Core Library</text>
+  <text class="body" x="328" y="169">1. wire.d (@safe @nogc pure nothrow)</text>
+  <text class="body" x="328" y="191">2. codec.d (AssertValidProtoSchema)</text>
+  <text class="body" x="328" y="213">3. envelope.d (StatusCode 0..16)</text>
+  <text class="body" x="328" y="235">4. RpcDispatcher (typed registerProto)</text>
+  <line x1="328" y1="252" x2="528" y2="252" stroke="var(--themed-svg-protorpc-border-primary, #cbd5e1)" stroke-width="1" />
+  <text class="heading" x="328" y="278">Locality Router</text>
+  <text class="mono" x="328" y="300">connect("auto://target")</text>
+  <text class="body" x="328" y="322">Same Protobuf bytes on every hop</text>
+
+  <!-- Column 3: Transports -->
+  <rect class="local-box" x="630" y="92" width="296" height="86" rx="10" />
+  <text class="heading" x="648" y="120">In-Process (Tests &amp; minimal)</text>
+  <text class="mono" x="648" y="142">mem://&lt;endpoint&gt;</text>
+  <text class="body" x="648" y="162">Zero syscalls; full wire encode/decode</text>
+
+  <rect class="local-box" x="630" y="196" width="296" height="94" rx="10" />
+  <text class="heading" x="648" y="224">Local OS IPC (Same Machine)</text>
+  <text class="mono" x="648" y="246">pipe://&lt;name&gt;  |  unix://&lt;path&gt;</text>
+  <text class="body" x="648" y="266">PIPE_REJECT_REMOTE_CLIENTS on Windows</text>
+  <text class="body" x="648" y="281">Stripped by DewNoRemote / minimal</text>
+
+  <rect class="remote-box" x="630" y="308" width="296" height="94" rx="10" />
+  <text class="heading" x="648" y="336">Remote / Cross-Host</text>
+  <text class="mono" x="648" y="358">grpc://host:port  |  tcp://host:port</text>
+  <text class="body" x="648" y="378">HTTP/2 h2c unary gRPC &amp; framed TCP</text>
+  <text class="body" x="648" y="393">Stripped by DewNoRemote / minimal</text>
+
+  <!-- Arrows -->
+  <line class="edge" x1="242" y1="196" x2="306" y2="196" marker-end="url(#arrow)" />
+  <text class="edge-label" x="252" y="186">UiSnapshot</text>
+
+  <line class="edge" x1="137" y1="314" x2="137" y2="292" marker-end="url(#arrow)" />
+  <text class="edge-label" x="146" y="306">gates</text>
+
+  <path class="edge" d="M 546 210 L 588 210 L 588 135 L 626 135" marker-end="url(#arrow)" />
+  <text class="edge-label" x="556" y="128">1st</text>
+
+  <line class="edge" x1="546" y1="243" x2="626" y2="243" marker-end="url(#arrow)" />
+  <text class="edge-label" x="568" y="234">2nd</text>
+
+  <path class="edge" d="M 546 286 L 588 286 L 588 355 L 626 355" marker-end="url(#arrow)" />
+  <text class="edge-label" x="556" y="370">3rd</text>
+</svg>

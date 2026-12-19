@@ -1,0 +1,125 @@
+= UI IPC and compile-time test probing
+:description: Reference architecture for dlang-supplemental/protorpc multi-transport Protobuf/gRPC IPC, CTFE UI test probing, and weak-hardware opt-out across dew, dui, vibrato, and harness.
+:page-audience: D developers building desktop GUIs, UI kits, or local control daemons
+:page-usage-context: Reference lookup when wiring local/remote control or automated UI testing into D applications
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-19
+:page-created: 2026-12-19
+:page-diataxis: reference
+:page-doc-type: reference
+:page-keywords: protorpc, Protobuf, gRPC, IPC, Named Pipe, Unix socket, CTFE, DewTestProbe, UiTestProbe, DewNoRemote, dew, dui, vibrato, harness
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience:: {page-audience}
+****
+endif::[]
+
+Applications that need to be driven both locally (automated tests, CLI companions, same-machine tools) and remotely (dashboards, cross-host orchestrators) benefit from a single typed wire contract decoupled from the transport layer. In the DevCentr D ecosystem, `dlang-supplemental/protorpc` provides that shared layer without requiring `protoc` or external C/Rust dependencies.
+
+image::ui-ipc-protorpc-architecture.svg["protorpc architecture showing apps routing through CTFE-validated wire encoding and auto:// locality detection to mem://, OS local IPC, and remote gRPC"]
+
+== Why one Protobuf contract beats ad-hoc JSON IPC
+
+* *Exact schema checks at compile time:* Every message struct uses `@protoField(n)` and `mixin AssertValidProtoSchema!T`. Field numbers, reserved ranges (`19000..19999`), duplicate IDs, and invalid wire hints fail compilation via CTFE instead of failing at runtime.
+* *Zero `protoc` toolchain requirement:* The wire reader/writer (`protorpc.wire`) is pure D (`@safe @nogc pure nothrow`), so Windows, Linux, and macOS builds need only `ldc2` and `dub`.
+* *Same bytes everywhere:* In-memory tests (`mem://`) round-trip through the exact same Protobuf encoder and decoder as Windows Named Pipes, POSIX Unix Domain Sockets, and HTTP/2 gRPC.
+
+== Multi-transport comparison matrix
+
+[cols="1,2,2,1,2", options="header"]
+|===
+| Scheme | Underlying mechanism | Locality & security | Available in `minimal`? | Typical use
+
+| `mem://<name>`
+| In-process registry with full Protobuf `RpcFrame` round-trip
+| Same process; zero syscalls
+| Yes
+| Unit tests, CI regression suites, headless checks
+
+| `pipe://<name>`
+| Windows Named Pipe (`\\.\pipe\<name>`)
+| Local machine only (`PIPE_REJECT_REMOTE_CLIENTS`)
+| No
+| Driving live desktop apps (`vibrato`) or daemons (`harness`) on Windows
+
+| `unix://<path>`
+| POSIX Unix Domain Socket
+| Local filesystem permissions
+| No
+| Driving live apps and daemons on Linux / macOS / BSD
+
+| `tcp://<host:port>`
+| Length-prefixed binary Protobuf over TCP
+| Loopback or private LAN
+| No
+| Low-overhead custom TCP control channels
+
+| `grpc://<host:port>`
+| Cleartext HTTP/2 (`h2c`) unary gRPC with 5-byte LPM + minimal HPACK
+| Interoperable across languages/hosts
+| No
+| Remote orchestration and cross-machine control
+
+| `auto://<target>`
+| Checks `mem://` → local `pipe://`/`unix://` → `grpc://` (`host:port`)
+| Picks the fastest reachable local hop automatically
+| `mem://` only
+| Default client URI for CLIs and test harnesses
+|===
+
+== Where the UI test probe lives
+
+The test probe does **not** belong duplicated inside each application's business logic. It lives in the **shared library/runtime layer** and is imported by apps that want testability or remote control:
+
+* *`dlang-supplemental/protorpc` (`protorpc.probe`)* defines the generic `protorpc.probe.v1` messages (`UiSnapshot`, `UiNodeSnapshot`, `UiLayoutIssueMsg`, `UiCommand`, `UiCommandResult`), the `@probeAnchor` UDA, the CTFE `AssertTestableUi!AppType` validator, and the typed `UiProbeService` / `UiProbeClient`.
+* *`dlang-supplemental/dew` (`dew.probe`)* maps `NodeStore`, `NodeId`, `DisplayList`, and `dew.inspect.auditLayout` to `UiSnapshot`, and dispatches synthetic pointer/text/key commands onto `dew.App`.
+* *`dlang-supplemental/dui` (`dui.probe`)* adds theme/inspector switching (`setTheme`, `setInspector`) and `DuiProbeHost` lifecycle management (`mem://`, `pipe://`, `unix://`, `tcp://`, `grpc://`).
+* *Individual apps* (for example `dev-centr/vibrato`) only provide a thin bridge struct declaring their `@probeAnchor` constants, optional navigation/theme hooks, and UI-thread marshaling when running inside a live OS window loop.
+
+== Compile-time build modes
+
+`protorpc` and its UI consumers use D `version(...)` flags exposed as clean DUB configurations:
+
+*Default build* (`library` / `default`)::
+Remote and local IPC transports are compiled in (`uiRemoteControlEnabled == true`). Test-probe CTFE assertions are inactive (`uiTestProbeEnabled == false`), so release binaries incur zero probe-contract checking cost.
+
+*Test-probe build* (`configuration "test-probe"`, `versions "DewTestProbe" "UiTestProbe"`)::
+Activates `mixin AssertTestableUi!AppBridge` at compile time. Duplicate, uppercase, empty, or malformed `@probeAnchor` IDs — or missing `probeSnapshot()` / `probeDispatch(const UiCommand)` methods — become compile errors.
+
+*Weak-hardware opt-out* (`configuration "minimal"` / `"no-remote"`, `versions "DewNoRemote" "ProtorpcNoNetwork"`)::
+Used with `subConfiguration "protorpc" "minimal"`. Strips sockets, Named Pipes, Unix sockets, and HTTP/2 gRPC code completely while keeping `mem://` and Protobuf encoding available for local tests.
+
+[NOTE]
+====
+When adding `minimal` or `test-probe` configurations to a library that depends on `dew` (such as `dui`), do **not** put `versions "DewHeadless"` on those exported configurations. DUB propagates dependency `versions` to root packages, which would disable GPU rendering in windowed consumers.
+====
+
+== Cross-repo adoption map
+
+[cols="1,2,2", options="header"]
+|===
+| Repository | Integration module | Key configurations / flags
+
+| `dlang-supplemental/protorpc`
+| `protorpc.wire`, `codec`, `envelope`, `grpc`, `transport`, `router`, `probe`
+| `library`, `minimal`, `conformance`, `tests/conformance-tgc`
+
+| `dlang-supplemental/dew`
+| `dew.probe` (`DewProbeBridge`)
+| `library`, `test-probe`, `minimal`, `unittest`
+
+| `dlang-supplemental/dui`
+| `dui.probe` (`DuiProbeBridge`, `DuiProbeHost`)
+| `library`, `test-probe`, `minimal`, `unittest`
+
+| `dev-centr/vibrato`
+| `modules.infra.ui_probe` (`VibratoProbeBridge`, `VibratoProbeHost`)
+| `default`, `test-probe`, `no-remote`; CLI `--probe=<uri>`, `VIBRATO_PROBE_URI`, `--probe-test`
+
+| `dev-centr/harness`
+| `harness.protorpc_service` (`devcentr.harness.v1.Harness`)
+| `application`, `minimal`; CLI `rpc-serve`, `rpc-call`
+|===
