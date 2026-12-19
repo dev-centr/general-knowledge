@@ -54,12 +54,28 @@ const mermaidConfig = JSON.parse(readFileSync(mermaidConfigPath, 'utf8'));
 if (mermaidConfig.htmlLabels !== false) {
   fail(mermaidConfigPath, 'root-level htmlLabels must be false');
 }
+if (mermaidConfig.layout !== 'dagre') {
+  fail(mermaidConfigPath, 'layout must be pinned to dagre');
+}
+if (mermaidConfig.look !== 'classic') {
+  fail(mermaidConfigPath, 'look must be pinned to classic');
+}
+if (mermaidConfig.theme !== 'base') {
+  fail(mermaidConfigPath, 'theme must be pinned to base');
+}
+if (mermaidConfig.flowchart?.htmlLabels !== false) {
+  fail(mermaidConfigPath, 'flowchart.htmlLabels must be false');
+}
+if (!(mermaidConfig.flowchart?.wrappingWidth >= 200)) {
+  fail(mermaidConfigPath, 'flowchart.wrappingWidth must be >= 200');
+}
 
 const packagePath = join(root, 'package.json');
 const packageJson = JSON.parse(readFileSync(packagePath, 'utf8'));
 for (const [dependency, expected] of [
   ['@devcentr/themed-svg', '0.2.3'],
   ['@devcentr/mermaid-svg-css-vars', '0.1.3'],
+  ['@mermaid-js/mermaid-cli', '12.0.0'],
 ]) {
   if (packageJson.devDependencies?.[dependency] !== expected) {
     fail(packagePath, `${dependency} must be pinned to ${expected}`);
@@ -132,8 +148,8 @@ for (const source of sources) {
     if (manifest.source?.generator !== 'kroki-plantuml') {
       fail(manifestPath, 'PlantUML manifest must identify kroki-plantuml generator');
     }
-  } else if (manifest.source?.generator !== '@mermaid-js/mermaid-cli@11.17.0') {
-    fail(manifestPath, 'manifest must identify the pinned Mermaid 11 generator');
+  } else if (manifest.source?.generator !== '@mermaid-js/mermaid-cli@12.0.0') {
+    fail(manifestPath, 'manifest must identify the pinned Mermaid 12 generator');
   }
   const selectors = new Set(manifest.bindings?.map((binding) => binding.selector));
   if (!isPlantuml) {
