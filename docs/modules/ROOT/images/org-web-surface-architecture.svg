@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">Org web surface architecture</title>
+  <desc id="desc">Depth-1 audience-scoped origins (org.example for public, team.org.example for private) serving marketing, Antora docs, and hosted hybrid wiki endpoints, fed by /.well-known/design-system.kdl and automated via Domain Connect for subdomains or edge routing for subpaths.</desc>
+  <style>
+    :root {
+      --canvas: var(--themed-svg-diagram-color-canvas, #f0f4f8);
+      --surface: var(--themed-svg-diagram-color-surface-primary, #f8fafc);
+      --surface-alt: var(--themed-svg-diagram-color-surface-secondary, #e6f4f2);
+      --text: var(--themed-svg-diagram-color-text-primary, #0c141d);
+      --muted: var(--themed-svg-diagram-color-text-muted, #56616d);
+      --border: var(--themed-svg-diagram-color-border-primary, #cfd6de);
+      --edge: var(--themed-svg-diagram-color-edge, #64748b);
+      --accent: var(--themed-svg-diagram-color-accent-primary, #127266);
+      --accent-fg: var(--themed-svg-diagram-color-accent-on-primary, #f8fafc);
+      --warn: var(--themed-svg-diagram-color-status-warning, #b45309);
+      --warn-bg: #fef3c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: var(--themed-svg-diagram-color-canvas, #090d11);
+        --surface: var(--themed-svg-diagram-color-surface-primary, #10151b);
+        --surface-alt: var(--themed-svg-diagram-color-surface-secondary, #132a28);
+        --text: var(--themed-svg-diagram-color-text-primary, #e7eded);
+        --muted: var(--themed-svg-diagram-color-text-muted, #89949f);
+        --border: var(--themed-svg-diagram-color-border-primary, #232a31);
+        --edge: var(--themed-svg-diagram-color-edge, #89949f);
+        --accent: var(--themed-svg-diagram-color-accent-primary, #2dd4bf);
+        --accent-fg: var(--themed-svg-diagram-color-accent-on-primary, #090d11);
+        --warn: var(--themed-svg-diagram-color-status-warning, #f59e0b);
+        --warn-bg: #291e0a;
+      }
+    }
+    text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .group { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; rx: 10; }
+    .card { fill: var(--canvas); stroke: var(--border); stroke-width: 1.25; rx: 7; }
+    .card-accent { fill: var(--surface-alt); stroke: var(--accent); stroke-width: 1.5; rx: 7; }
+    .card-warn { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 1.25; rx: 7; }
+    .h { fill: var(--text); font-size: 13px; font-weight: 700; }
+    .t { fill: var(--text); font-size: 12px; font-weight: 600; }
+    .s { fill: var(--muted); font-size: 11px; }
+    .badge { fill: var(--accent); }
+    .badge-t { fill: var(--accent-fg); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+    .arrow { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+    .arrow-accent { fill: none; stroke: var(--accent); stroke-width: 1.75; }
+    .arrow-dash { fill: none; stroke: var(--edge); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  </style>
+  <defs>
+    <marker id="m-edge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--edge)" />
+    </marker>
+    <marker id="m-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" fill="var(--canvas)" />
+
+  <!-- Top Header -->
+  <text x="28" y="34" class="h" style="font-size:15px;">Org Web Surface Architecture: Depth-1 Origins, Design Sync, and Multi-Tenant Wiki</text>
+  <text x="28" y="52" class="s">Separate CI pipelines share identity and design tokens via /.well-known/design-system.kdl and rebuild through repository_dispatch.</text>
+
+  <!-- Public Origin Box -->
+  <rect x="28" y="74" width="540" height="190" class="group" />
+  <rect x="44" y="88" width="96" height="18" rx="4" class="badge" />
+  <text x="92" y="101" text-anchor="middle" class="badge-t">PUBLIC ORIGIN</text>
+  <text x="150" y="101" class="h mono">org.example (depth 1)</text>
+
+  <rect x="44" y="120" width="160" height="122" class="card-accent" />
+  <text x="58" y="142" class="t mono">/</text>
+  <text x="58" y="160" class="s">Marketing site</text>
+  <text x="58" y="180" class="s mono">/.well-known/</text>
+  <text x="58" y="196" class="s mono">  identity.json</text>
+  <text x="58" y="212" class="s mono">  design-system.kdl</text>
+  <text x="58" y="230" class="s">Triggers hub dispatch</text>
+
+  <rect x="220" y="120" width="160" height="122" class="card" />
+  <text x="234" y="142" class="t mono">/docs</text>
+  <text x="234" y="160" class="s">Antora 3 static hub</text>
+  <text x="234" y="178" class="s">Separate CI/deploy</text>
+  <text x="234" y="196" class="s">@antora-supplemental/</text>
+  <text x="234" y="212" class="s">  design-system</text>
+  <text x="234" y="230" class="s">docs.org.example -> 301</text>
+
+  <rect x="396" y="120" width="156" height="122" class="card" />
+  <text x="410" y="142" class="t mono">/wiki</text>
+  <text x="410" y="160" class="s">Hosted antora-wiki</text>
+  <text x="410" y="178" class="s">D1/SQLite + FTS5</text>
+  <text x="410" y="196" class="s">Scheduled Git backup</text>
+  <text x="410" y="214" class="s">visibility: public</text>
+  <text x="410" y="230" class="s">wiki.org.example -> 301</text>
+
+  <!-- Private Origin Box -->
+  <rect x="596" y="74" width="336" height="190" class="group" />
+  <rect x="612" y="88" width="106" height="18" rx="4" class="badge" />
+  <text x="665" y="101" text-anchor="middle" class="badge-t">PRIVATE ORIGIN</text>
+  <text x="728" y="101" class="h mono">team.org.example</text>
+
+  <rect x="612" y="120" width="146" height="122" class="card" />
+  <text x="626" y="142" class="t mono">/docs</text>
+  <text x="626" y="160" class="s">Private Antora hub</text>
+  <text x="626" y="178" class="s">Cloudflare Access</text>
+  <text x="626" y="194" class="s">+ OIDC gate</text>
+  <text x="626" y="214" class="s">Depth 1 avoids</text>
+  <text x="626" y="230" class="s">team.docs.* SSL gap</text>
+
+  <rect x="770" y="120" width="146" height="122" class="card" />
+  <text x="784" y="142" class="t mono">/wiki</text>
+  <text x="784" y="160" class="s">Private wiki tenant</text>
+  <text x="784" y="178" class="s">visibility: private</text>
+  <text x="784" y="194" class="s">Shared Access/OIDC</text>
+  <text x="784" y="214" class="s">Isolated tenant data</text>
+  <text x="784" y="230" class="s">&amp; design-system CSS</text>
+
+  <!-- Bottom Onboarding Box -->
+  <rect x="28" y="294" width="440" height="120" class="group" />
+  <text x="44" y="318" class="h">Subdomain DNS Automation (Solved)</text>
+  <rect x="44" y="330" width="194" height="68" class="card-accent" />
+  <text x="56" y="352" class="t">Domain Connect</text>
+  <text x="56" y="369" class="s">_domainconnect TXT discovery</text>
+  <text x="56" y="385" class="s">1-click synchronous template</text>
+  <rect x="252" y="330" width="200" height="68" class="card" />
+  <text x="264" y="352" class="t">Cloudflare for SaaS</text>
+  <text x="264" y="369" class="s">Custom Hostnames + TLS</text>
+  <text x="264" y="385" class="s">Manual CNAME/TXT fallback</text>
+
+  <rect x="492" y="294" width="440" height="120" class="group" />
+  <text x="508" y="318" class="h">Subpath Proxy Routing (Open Web Gap)</text>
+  <rect x="508" y="330" width="408" height="68" class="card-warn" />
+  <text x="522" y="352" class="t">No cross-provider standard exists yet</text>
+  <text x="522" y="369" class="s">Cloudflare Workers, Vercel, Netlify, and Fastly all use proprietary route configs.</text>
+  <text x="522" y="385" class="s">Interim: Worker snippet setting X-Wiki-Tenant + X-Forwarded-Prefix (see Edge Route Connect).</text>
+
+  <!-- Arrows -->
+  <path d="M 204 166 L 218 166" class="arrow-accent" marker-end="url(#m-accent)" />
+  <path d="M 380 182 L 394 182" class="arrow" marker-end="url(#m-edge)" marker-start="url(#m-edge)" />
+  <path d="M 758 182 L 768 182" class="arrow" marker-end="url(#m-edge)" marker-start="url(#m-edge)" />
+  <path d="M 124 242 C 124 276, 474 276, 474 244" class="arrow-accent" marker-end="url(#m-accent)" />
+  <path d="M 124 242 C 124 282, 843 282, 843 244" class="arrow-dash" marker-end="url(#m-edge)" />
+  <path d="M 352 330 C 352 276, 474 276, 474 244" class="arrow-dash" marker-end="url(#m-edge)" />
+  <path d="M 712 330 C 712 276, 843 276, 843 244" class="arrow-dash" marker-end="url(#m-edge)" />
+</svg>

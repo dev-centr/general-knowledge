@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph PublicOrigin["Public Origin: org.example (depth 1)"]
+    Home["/ (Marketing site)\n/.well-known/identity.json\n/.well-known/design-system.kdl"]
+    PubDocs["/docs\nAntora 3 static hub\n(docs.org.example -> 301)"]
+    PubWiki["/wiki\nHosted multi-tenant wiki\n(wiki.org.example -> 301)"]
+  end
+
+  subgraph PrivateOrigin["Private Origin: team.org.example (depth 1, Cloudflare Access / OIDC)"]
+    TeamDocs["/docs\nPrivate Antora hub"]
+    TeamWiki["/wiki\nPrivate collaborative wiki"]
+  end
+
+  Home -- "design-system.kdl\n+ repository_dispatch" --> PubDocs
+  Home -- "design-system.kdl" --> TeamDocs
+  Home -- "design-system.kdl" --> PubWiki
+  Home -- "design-system.kdl" --> TeamWiki
+  PubDocs <-. "wiki-bridge manifest\n+ section fragments" .-> PubWiki
+  TeamDocs <-. "wiki-bridge manifest\n+ section fragments" .-> TeamWiki
+
+  subgraph Onboarding["Automated Onboarding"]
+    DC["Subdomain DNS:\nDomain Connect +\nCloudflare for SaaS"]
+    ERC["Subpath Routing:\nEdge worker today;\nEdge Route Connect (open gap)"]
+  end
+
+  DC -. "1-click CNAME + TLS" .-> PubWiki
+  ERC -. "X-Wiki-Tenant +\nX-Forwarded-Prefix" .-> TeamWiki

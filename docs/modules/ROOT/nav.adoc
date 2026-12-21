@@ -170,6 +170,7 @@
 *** xref:explanation/infrastructure/os-install-concurrency.adoc[OS install concurrency]
 *** xref:explanation/infrastructure/iac.adoc[Infrastructure as Code (IaC)]
 *** xref:explanation/infrastructure/org-infra-repo-pattern.adoc[Org infra repo pattern]
+*** xref:explanation/infrastructure/org-web-surface-architecture.adoc[Org web surface architecture]
 *** xref:explanation/infrastructure/pulumi-cloud-org-model.adoc[Pulumi Cloud org model]
 *** xref:explanation/infrastructure/pulumi-secrets-vs-state.adoc[Pulumi secrets vs stack state]
 *** xref:explanation/infrastructure/access-in-front-of-static-sites.adoc[Access in front of static sites]

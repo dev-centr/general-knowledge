@@ -1,0 +1,125 @@
+= Org web surface architecture
+:description: Audience-scoped depth-1 origins, public vs private hybrid wikis, automated design-system.kdl sync across decoupled CI, Domain Connect subdomain onboarding, and the missing subpath routing protocol.
+:page-audience: Architects and organization maintainers
+:page-usage-context: Architecture explanation on the DevCentr docs hub
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini Neon
+:page-last-edited: 2026-12-21
+:page-created: 2026-12-21
+:page-published: 2026-12-21
+:page-diataxis: explanation
+:page-doc-type: explanation
+:page-status: published
+:page-keywords: architecture, domains, wiki, antora, design-system, domain-connect, multi-tenant, cloudflare
+:page-lang: en
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+Organizations that publish a marketing site, versioned reference documentation, a living collaborative wiki, and member-only internal guides quickly hit limits with ad-hoc subdomains, duplicated build pipelines, and manual DNS setup.
+This architecture explains how architects and organization maintainers structure origins, keep documentation builds decoupled from marketing builds while sharing design tokens automatically, host public and private wikis on one multi-tenant service, and automate custom domain onboarding.
+
+image::org-web-surface-architecture.svg[alt="Org web surface architecture showing depth-1 public and private origins, design-system.kdl sync, Domain Connect subdomain onboarding, and the Edge Route Connect gap",width=920]
+
+== Audience-scoped origins and surface endpoints
+
+Most organizations evolve into one of four hostname patterns.
+Comparing them directly exposes why **depth-1 audience-scoped origins with surface-as-endpoint paths** scales cleanly without breaking TLS wildcards or session cookies.
+
+[cols="2,2,2,2",options="header"]
+|===
+| Pattern | Public URLs | Private URLs | Tradeoffs
+
+| Subdomain subclassing
+| `docs.org.example`, `wiki.org.example`
+| `team.docs.org.example`, `wiki.docs.org.example`
+| Depth-2 hostnames fail standard Universal SSL wildcard certificates (`*.org.example`), requiring paid Advanced Certificate Manager packs and splitting cookies across origins.
+
+| Inverted subdomains
+| `docs.org.example`, `wiki.org.example`
+| `docs.team.org.example`, `wiki.team.org.example`
+| Avoids nesting surfaces under `docs.`, but remains depth-2 (`*.team.org.example`) with the same certificate and multi-origin session drawbacks.
+
+| Flat peer subdomains
+| `docs.org.example`, `wiki.org.example`
+| `team-docs.org.example`, `team-wiki.org.example`
+| Works with depth-1 wildcard TLS and simple DNS-only CNAMEs. Good fallback when an edge proxy is unavailable, though URL proliferation grows linearly with surfaces.
+
+| **Audience-scoped origin + path endpoints**
+| `org.example/docs`, `org.example/wiki`
+| `team.org.example/docs`, `team.org.example/wiki`
+| Uses only depth-1 origins covered by free Universal SSL, shares one Cloudflare Access or OIDC boundary across every private surface under `team.org.example`, and keeps URL structure predictable. Keep `docs.org.example` and `wiki.org.example` as `301` URL-bar shortcuts.
+|===
+
+DNS-only organizations hosted purely on GitHub Pages can stay on `docs.org.example` and `wiki.org.example` until they place an edge router (such as Cloudflare Workers or a reverse proxy) in front of `org.example`.
+
+== Public docs, living wikis, and private collaborative workspaces
+
+Versioned specifications and tutorials belong in **Antora 3**, where Git pull requests review every line and builds remain deterministic.
+Fast-moving reference tables, living catalogs, operational notes, and agent-updated directories benefit from moving outside the compile loop into the shared **`antora-wiki`** hybrid service (SQLite/D1 + FTS5 with scheduled atomic Git backups).
+
+Both surfaces stay loosely coupled through `@antora-supplemental/wiki-bridge`:
+
+* Antora exports `_/wiki-bridge/manifest.json` and addressable section HTML fragments during its static build.
+* The wiki links to docs (`[[docs:coord]]`), transcludes live doc sections (`{{#antora:coord|section=...}}`), and monitors drift in `Special:AntoraBridge`.
+* Docs link into the wiki via `wiki:Page_Title[Label]` macros backed by stable `/w/redirect?slug=...` indirection so wiki renames never cause `404` responses in static builds.
+
+=== Private collaborative wikis
+
+A wiki is often assumed to be public by definition, yet teams also need a **privately collaborative wiki** for evolving internal runbooks, onboarding tables, and drafts that should not trigger an Antora compile on every edit.
+The multi-tenant `antora-wiki` schema supports both modes explicitly via `visibility: "public" | "private"` per tenant:
+
+* Public tenants sit under `org.example/wiki` (or `wiki.org.example`).
+* Private tenants sit under `team.org.example/wiki` behind the same Cloudflare Access / OIDC gate protecting `team.org.example/docs`.
+* Tenant records isolate custom hostnames, base paths, docs links, and cached design-system stylesheets so public listings never expose private tenants.
+
+== Decoupled CI with automated design-system propagation
+
+Folding Antora into a marketing site's CI build creates unnecessary coupling: every typo in a guide would rebuild the marketing site, and every marketing tweak would re-run Kroki and link checks across dozens of repositories.
+Instead, keep CI and deployment separate while propagating visual identity automatically through a **machine-readable specification**:
+
+* Prose guides like `DESIGN.md` are useful for human designers and AI chat sessions, but automated build extensions cannot reliably parse prose tables.
+* Publish a structured KDL document at `https://<domain>/.well-known/design-system.kdl` alongside `https://<domain>/.well-known/identity.json`.
+* Encode `meta`, `typography`, `shape`, `scheme "light"`, `scheme "dark"`, and surface flags (`preserve-admonition-semantics #true`, `nav-root-accent #true`).
+* Antora hubs load `@antora-supplemental/design-system`, which fetches the KDL (or JSON) file, verifies an optional SHA-256 digest, rejects unsafe CSS constructs, and emits `--cs-*`, `--valentus-*`, and `--hybrid-*` custom properties without overriding Antora admonition colors (`TIP`, `NOTE`, `WARNING`, `CAUTION`, `IMPORTANT`).
+* Multi-tenant `antora-wiki` instances fetch the same URL and cache the compiled `--hybrid-*` CSS per tenant.
+* The marketing site's `.github/workflows/notify-docs-hub.yml` watches `public/.well-known/design-system.kdl` and dispatches `docs-source-updated` via `repository_dispatch`, keeping docs and wiki aligned automatically whenever brand tokens change.
+
+== Automated domain onboarding: Domain Connect and the missing subpath protocol
+
+When an organization registers with a shared hosted wiki service, onboarding splits sharply between **subdomain DNS mapping** and **HTTP subpath routing**.
+
+=== Tiered subdomain onboarding (solved)
+
+Subdomain custom domains (`wiki.org.example`) can be automated across providers using an open standard:
+
+1. **Tier 1 — Domain Connect (1-click open standard):** Query the TXT record `_domainconnect.<apex>` via DNS-over-HTTPS. Supported DNS providers (including Cloudflare, GoDaddy, IONOS, NameSilo, Plesk, and Vercel) return their Domain Connect API endpoint. The wiki redirects the user through the synchronous consent flow using the published template (`devcentr.org.antora-wiki.json`, with `syncBlock: false`) to install the `CNAME` and `_wiki-verify` `TXT` records atomically.
+2. **Tier 2 — Provider API / Custom Hostnames:** On Cloudflare-fronted hosts, register the hostname as a Cloudflare for SaaS **Custom Hostname** pointing at the shared wiki fallback origin for automated TLS certificate issuance and DCV validation.
+3. **Tier 3 — Manual DNS fallback:** For DNS providers without Domain Connect, display the exact `CNAME` and `TXT` records to copy once.
+
+=== The open-web gap: subpath reverse-proxy routing ("Edge Route Connect")
+
+**Domain Connect solves DNS records only.**
+There is currently **no cross-provider open protocol** that lets a SaaS service ask a user's edge host (Cloudflare, Vercel, Netlify, Fastly, or AWS CloudFront) for explicit one-click consent to mount an HTTP subpath reverse proxy such as `org.example/wiki/*` -> `https://wiki.antora-supplemental.org/*` with forwarded headers (`X-Wiki-Tenant`, `X-Forwarded-Prefix`).
+
+Until a standard exists, subpath tenants deploy a minimal edge router snippet (for example, a Cloudflare Worker route bound to `org.example/wiki/*`) that strips the mount prefix and attaches `X-Wiki-Tenant` and `X-Forwarded-Prefix`.
+
+A future open specification — informally **Edge Route Connect** — would mirror Domain Connect's consent model for Layer-7 routing:
+
+* **Discovery:** `GET https://<domain>/.well-known/edge-route-connect.json` (or a `_edgerouteconnect.<apex>` TXT record) advertising the edge provider's synchronous authorization endpoint.
+* **Declarative template:** JSON/KDL declaring the mount path pattern (`/wiki/*`), allowed HTTP methods, upstream origin, required header injections (`X-Wiki-Tenant`, `X-Forwarded-Prefix`), cookie scope handling, and optional Access/OIDC policy inheritance.
+* **User consent & audit:** Provider renders a consent screen naming the exact path prefix taken over, prevents overlapping route hijacks, and issues a revocable route binding rather than a broad account-wide API token.
+
+== Related
+
+* xref:reference/ai-site-design-contract.adoc[AI site design contract] — semantic tokens and design guardrails for AI-assisted sites
+* xref:how-to/cloudflare-access-static-site.adoc[Cloudflare Access for static sites] — gating `team.<domain>` origins
+* xref:how-to/github-pages-custom-domain.adoc[GitHub Pages Custom Domain] — DNS-only `CNAME` setup for `docs.<domain>`
+* xref:explanation/infrastructure/org-infra-repo-pattern.adoc[Org infra repo pattern] — keeping org infrastructure declarative
