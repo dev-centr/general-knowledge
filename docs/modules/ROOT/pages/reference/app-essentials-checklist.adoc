@@ -21,6 +21,7 @@ Interactive CentrMark copies: xref:how-to/product-essentials-checklists.adoc[Att
 == GUI
 
 * [ ] Standardized **Settings -> Updates & Diagnostics** 3-card section (**Version & Updates**, **Debug Information**, **Application Logs**)
+* [ ] Revisitable in-app changelog (**What's new** in Settings, shown once on next launch after update, curated cards with `Open this setting` links + full release notes link) — xref:explanation/architecture/in-app-changelog.adoc[standard]
 * [ ] About / Settings header shows version (`vX.Y.Z`), build id, and install channel
 * [ ] Rotating log file writes startup version/build/target/channel banner + runtime verbose-logging toggle
 * [ ] Redacted **Copy debug info** (clipboard) and **Export debug dump…** actions

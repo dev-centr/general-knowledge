@@ -30,12 +30,12 @@ Stable ids: trailing `{id="…"}`.
 [ ] CSP/security headers baseline {id="web.a.csp"}
 [ ] Agent-operable UI surface (WebMCP entry-point/nav/form tools on all sites; state/action bridge on apps) {id="web.a.agent-ui"}
 [ ] PWA reload prompt (if service worker) {id="web.a.pwa-reload"}
+[ ] What's new (revisitable in-app changelog for signed-in apps; marketing sites N/A) {id="web.a.whats-new"}
 :::
 
 ## Band B — support and retention
 
 ::: checklist [type="progress" id="web-b"]
-[ ] What's new {id="web.b.whats-new"}
 [ ] Account settings (+ deletion if required) {id="web.b.account-settings"}
 [ ] Support contact with build id {id="web.b.support"}
 [ ] Feature-flag dump {id="web.b.feature-flags"}

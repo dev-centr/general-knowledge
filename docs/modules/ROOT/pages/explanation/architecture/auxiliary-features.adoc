@@ -42,8 +42,8 @@ Each row is a concern you either implement, adapt, or consciously decline with a
 | Help menu, `?` routes, in-app browser, man pages
 
 | **What's new**
-| Changelog or release notes reachable from the product after an update
-| About, first-launch-after-update, Help
+| Revisitable in-app changelog (baseline in Settings + shown once after update), curated cards, setting deep links, and full release notes link — xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
+| Settings, first-launch-after-update, Help
 
 | **Preferences**
 | User-controllable settings with documented defaults and reset
@@ -103,10 +103,10 @@ Use these bands when scoping a release. Do not treat Band A as “polish.”
 | Band | Include
 
 | **A — Ship blockers for 1.0**
-| Identity, update path, Help entry point, diagnostics dump or equivalent, crash breadcrumb, uninstall/cleanup, privacy defaults
+| Identity, update path, What's new (revisitable in-app changelog), Help entry point, diagnostics dump or equivalent, crash breadcrumb, uninstall/cleanup, privacy defaults
 
 | **B — Support and retention**
-| What's new, Preferences depth, connectivity honesty, support/report flow, accessibility baseline
+| Preferences depth, connectivity honesty, support/report flow, accessibility baseline
 
 | **C — Scale and fleets**
 | Enterprise pin/disable, telemetry (opt-in), licensing, localization coverage, advanced doctor checks

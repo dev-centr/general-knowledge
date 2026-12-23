@@ -67,7 +67,7 @@ Updating is not "download over the EXE." Common failure modes:
 * Linux **`ETXTBSY`** when writing over a running ELF; inode confusion if you replace the path while the old binary keeps running
 * macOS mapped frameworks inside a live `.app` bundle
 
-**Canonical sequence:** prompt → save state → download + verify → write update-pending → **quit process tree first** → wait for PID exit → verify again if needed → replace / run installer → refresh shortcuts → relaunch → show What's new.
+**Canonical sequence:** prompt → save state → download + verify → write update-pending → **quit process tree first** → wait for PID exit → verify again if needed → replace / run installer → refresh shortcuts → relaunch → show xref:explanation/architecture/in-app-changelog.adoc[What's new].
 
 Never start replace while the main process is still up. Package managers often own stop/start for you—prefer that on Linux and for Store/winget/Homebrew installs.
 
@@ -157,6 +157,7 @@ Web and mobile classes differ: **deploy/CDN** and **stores** are the primary upd
 
 * xref:explanation/architecture/installation/index.adoc[Installation architecture]
 * xref:explanation/architecture/about-and-build-info.adoc[About and build info]
+* xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
 * xref:explanation/architecture/build-pipeline.adoc[Build pipeline]
 * xref:explanation/architecture/classes/desktop.adoc[Desktop auxiliary template]
 * xref:how-to/windows-auto-updates.adoc[How-to: Windows auto-updates]

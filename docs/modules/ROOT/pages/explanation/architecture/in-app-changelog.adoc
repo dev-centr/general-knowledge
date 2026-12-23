@@ -1,0 +1,321 @@
+= In-App Changelog
+:description: Standard for revisitable in-app changelogs (What's new surfaces)—card anatomy modeled on rustyfiles, baseline Settings placement with post-update display, and element-by-element authoring prompts.
+:page-audience: Application developers, UI designers, and AI coding agents
+:page-usage-context: Architecture standard under Software Product Essentials on the general-knowledge hub
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-22
+:page-created: 2026-12-22
+:page-diataxis: explanation
+:page-keywords: in-app changelog, What's new, release notes, settings, desktop apps, web apps, mobile apps, software product essentials
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+End-user applications need a **revisitable in-app changelog ("What's new")** that people can open again whenever they want—never only a transient toast, banner, or one-time dialog that vanishes forever once dismissed. This page defines the portable layout, placement baseline, element-by-element authoring prompts, and structured data format so developers and coding agents can produce calm, useful release summaries.
+
+== Reference layout (`rustyfiles` v1.3.3)
+
+The screenshots below from link:https://github.com/gelenmedya/rustyfiles[`gelenmedya/rustyfiles`] (v1.3.3) illustrate the baseline anatomy: a tinted hero banner summarizing the release, a scannable stack of icon-and-copy highlight cards with conditional deep links straight into Settings, and a single external link to the full release notes at the bottom.
+
+.Top of the in-app What's new view in rustyfiles 1.3.3: accent-tinted hero card, single-sentence release summary, and highlight cards with contextual `Open this setting` buttons
+image::in-app-changelog-rustyfiles-top.jpg[alt="rustyfiles 1.3.3 What's new screen showing an accent-tinted hero banner card with eyebrow, title, and one-sentence summary above highlight cards with icons and Open this setting buttons",width=760]
+
+.Lower section of the same view: cards without a dedicated setting omit the action button, and the footer links out to the full release notes on GitHub
+image::in-app-changelog-rustyfiles-bottom.png[alt="Lower half of the rustyfiles 1.3.3 What's new screen showing cards with and without Open this setting buttons and the Read the full release notes on GitHub footer link",width=760]
+
+What to notice in these two screenshots:
+
+* **Hero card vs. item cards:** The top card uses a subtle accent tint and larger heading to anchor the version, while each highlight card uses a quieter neutral surface.
+* **Selective action buttons:** Cards tied to a configurable option (`Snow on the desktop`, `The Dock can touch the screen edge`, `Update channels`, `Right-to-left layout`) include an `Open this setting` button. Changes with no dedicated setting (`A rounded selection on the desktop`, `Ctrl+Enter shows a file in DirectLook`) omit the button cleanly.
+* **Calm, concrete wording:** Every card describes what the person sees or adjusts in everyday language and mentions beta/rough edges candidly without marketing hype.
+* **Clear escape hatch:** Technical details, minor fixes, and commit history stay off the cards and behind the footer link (`Read the full release notes on GitHub`).
+
+== Baseline placement and creative freedom
+
+**Baseline suggestion:**
+
+* Mount a dedicated **What's new** section or tab inside **Settings** (adjacent to **Updates & Diagnostics** on GUI apps, and optionally reachable from **Help → What's new** or **About**).
+* Automatically open it **once on the next launch after updating** to a newer version by persisting `lastSeenChangelogVersion` in app configuration.
+* **Suppress on fresh installs:** when `lastSeenChangelogVersion` is unset on a brand-new installation, store the current version silently so What's new does not interrupt first-run onboarding.
+* Provide a toggle (for example, *Show What's new after an update*, enabled by default) so users can turn off automatic pop-open while keeping the Settings page permanently revisitable.
+* Where practical, let users browse earlier versions in addition to the latest release.
+
+**Creative freedom:**
+
+Teams and agents are welcome to build nicer, richer, app-native presentations—such as interactive feature previews, slide-over sheets, illustrated callouts, or animated demonstrations—provided the experience stays **revisitable**, **scannable**, **plain-spoken**, keeps real deep links into Settings where relevant, and links out to the full release notes.
+
+== Element-by-element anatomy
+
+[cols="1,2,2",options="header"]
+|===
+| Element | Role | Constraints
+
+| **Hero eyebrow**
+| Identifies product and exact version
+| Small semantic icon + `<app> <version>` from the single version source of truth
+
+| **Hero heading**
+| Anchors the release
+| Bold `What's new in <version>` (no taglines or codenames)
+
+| **Hero summary lede**
+| Gives the gist in one glance
+| Exactly one plain sentence (~12–22 words) listing the top 3–4 visible changes
+
+| **Card icon badge**
+| Visual anchor for each item
+| One semantic monochrome/accent icon matching the subject inside a softly accent-tinted rounded square
+
+| **Card title**
+| Scannable change label
+| 2–8 words in sentence case; no `Added:` / `New:` prefixes, no emojis, no trailing period
+
+| **Card body**
+| Explains what changed for the user
+| 1–3 short plain sentences (~15–45 words total); everyday wording; honest about beta/rough edges
+
+| **Contextual setting button**
+| Jumps directly to the discussed control
+| Label `Open this setting` (or short clear equivalent); deep-links straight to the exact control; **omitted** when no setting exists
+
+| **Footer link**
+| Links to complete versioned history
+| External-link icon + `Read the full release notes on <Host>` (`GitHub`, `GitLab`, `Codeberg`, docs site, etc.)
+|===
+
+== Authoring prompts by element
+
+Agents and maintainers can use the prompts below to populate each element consistently from a repository's git log and full changelog. Replace angle-bracket placeholders before running.
+
+=== Global style rules
+
+* **Length:** 1 hero summary sentence, 3–7 curated cards per release, 2–8 word card titles, and 1–3 short body sentences per card (~15–45 words total).
+* **Simplicity:** Describe what a person sees, presses, or adjusts using everyday words. Translate technical mechanisms into concrete behavior.
+* **Verbal style:** Calm, observational, present tense. State beta flags or rough edges plainly. Avoid hype adjectives (*exciting*, *massive*, *powerful*, *seamless*, *game-changing*), exclamation marks, `"We're thrilled to announce…"`, and emojis in titles or prose.
+
+=== 1. Release header eyebrow and title
+
+[source,text]
+----
+Write the header eyebrow and title for an in-app What's new page.
+Inputs: app display name = <APP_NAME>, version = <VERSION> (from the single version source of truth).
+Output exactly two lines:
+1. Eyebrow: "<APP_NAME> <VERSION>" (no leading "v" unless the product consistently displays one).
+2. Heading: "What's new in <VERSION>".
+Do not add taglines, release codenames, dates, or exclamation marks.
+----
+
+=== 2. Hero summary lede
+
+[source,text]
+----
+Write the single-sentence summary lede under "What's new in <VERSION>" using these release highlights: <HIGHLIGHTS_LIST>.
+Rules:
+- Exactly ONE sentence, roughly 12–22 words.
+- Name the 3–4 most visible user-facing changes as a comma-separated list (no filler lead-in like "This release introduces").
+- Use concrete, everyday words; no hype adjectives, no exclamation marks, no version number repeat.
+- If the list has 5+ items, summarize the top 3–4 and leave the rest to the cards below.
+----
+
+=== 3. Highlight curation and ordering
+
+[source,text]
+----
+Given the git log and changelog entries since <PREVIOUS_VERSION>, select 3–7 user-visible highlights for the in-app What's new view.
+Include:
+- New features, visible behavior changes, notable settings, important shortcuts, and meaningful fixes users would actually notice.
+Exclude (leave these to the linked full release notes):
+- Internal refactors, CI/build tweaks, dependency bumps, test additions, and minor edge-case patches.
+Grouping & order:
+- Merge closely related micro-changes into one clear card.
+- Order from most immediately visible or broadly useful to power-user or shortcut additions.
+- For each selected item, output: working summary, whether a dedicated app setting exists (and its exact settingTarget ID), and source commit/PR reference.
+----
+
+=== 4. Card title
+
+[source,text]
+----
+Write a card title for this single user-visible change: <CHANGE_SUMMARY>.
+Rules:
+- 2–8 words in sentence case.
+- Name the concrete capability, visual change, or exact keyboard shortcut (e.g., "Ctrl+Enter shows a file in <Feature>").
+- Do NOT start with prefixes like "Added:", "New:", "Improved:", "Fixed:", or "Feature:".
+- Do NOT use emojis, marketing superlatives, or a trailing period.
+----
+
+=== 5. Card body copy
+
+[source,text]
+----
+Write the body copy for an in-app changelog card.
+Title: <CARD_TITLE>
+Observed behavior & settings: <CHANGE_FACTS>
+Rules:
+- Length: 1–3 short sentences (~15–45 words total). Use 1 sentence for simple changes; 2–3 only to clarify options, defaults, or honest caveats.
+- Simplicity: Describe what the user sees, presses, or adjusts in everyday words. Replace jargon with tangible behavior (e.g., say "so a pointer thrown to the very edge lands on it" instead of "applies Fitts's law edge clamping").
+- Verbal style: Calm, plain, present tense, observational. Be frank about beta status or rough edges ("marked beta", "which can break", "some places may still read left to right").
+- Do NOT include internal class names, function names, commit hashes, hype adjectives, exclamation marks, or copy-pasted PR boilerplate.
+- Never repeat the card title verbatim as the opening sentence.
+----
+
+[cols="1,1",options="header"]
+|===
+| Avoid | Prefer
+
+| *"We're excited to introduce our blazing-fast, Fitts's-law-compliant dock edge-clamping option!"*
+| *"A new setting chooses how far the Dock floats from its edge. At Flush it stands against the screen edge, so a pointer thrown to the very edge lands on it."*
+
+| *"Added full RTL i18n framework support across layout containers."*
+| *"Arabic, Hebrew and Persian (marked beta in the language list) now lay the windows out from the right. The layout is new, so some places may still read left to right."*
+|===
+
+=== 6. Card icon selection
+
+[source,text]
+----
+Pick ONE icon glyph from the app's existing icon set (<ICON_SET_NAME>) for this What's new card.
+Title: <CARD_TITLE>
+Body: <CARD_BODY>
+Rules:
+- Match the concrete subject (e.g., snowflake for seasonal snow, arrows for spacing/edge distance, cursor for selection, refresh arrows for update channels, language glyph for RTL, keyboard for shortcuts).
+- Use a single monochrome/accent line or solid glyph matching the app's stroke weight inside a softly accent-tinted rounded square.
+- Avoid reusing generic sparkle, star, or megaphone icons across cards.
+- Output the exact icon identifier from <ICON_SET_NAME> and a one-line reason why it fits.
+----
+
+=== 7. Contextual setting button (`Open this setting`)
+
+[source,text]
+----
+Decide whether this What's new card should include an action button and specify its target.
+Card: <CARD_TITLE> — <CARD_BODY>
+Available verified setting target IDs: <SETTING_TARGETS_LIST>
+Rules:
+- Include a button ONLY if the card introduces or changes a real, navigable setting or dedicated screen listed in <SETTING_TARGETS_LIST>.
+- If no matching setting exists (always-on polish, fixed shortcut, behind-the-scenes behavior), output "omit". Never link to a generic Settings root or render a disabled button.
+- Default label: "Open this setting". Use a specific short alternative (e.g., "Open Update settings", "View shortcuts") only when "Open this setting" would be ambiguous.
+- Output: `{ include: true|false, label: "...", settingTarget: "<verified-id>" }`.
+----
+
+=== 8. Full release notes footer link
+
+[source,text]
+----
+Write the footer link for the in-app What's new view.
+Inputs: version = <VERSION>, host display name = <HOST_NAME> (e.g., "GitHub", "GitLab", "Codeberg", or "<App> docs"), release notes URL = <FULL_NOTES_URL>.
+Rules:
+- Label: "Read the full release notes on <HOST_NAME>" paired with an external-link icon.
+- URL must point directly to the matching version's full release notes (never a generic repo root or unversioned homepage).
+- Confirm the URL matches the repo's visibility (public tag URL for public apps; private docs/release URL for internal apps).
+----
+
+== Structured release data format
+
+Store release highlights as structured data separate from layout code so `settingTarget` IDs stay verifiable and entries can be bundled with releases or fetched alongside update metadata.
+
+.KDL example
+[source,kdl]
+----
+release version="1.3.3" {
+  summary "Snow on the desktop, a softer selection, a Dock that can touch the screen edge, and right-to-left languages."
+  full-notes-host "GitHub"
+  full-notes-url "https://github.com/example/example-app/releases/tag/v1.3.3"
+
+  item icon="snowflake" {
+    title "Snow on the desktop"
+    body "In season, snow falls over the wallpaper of the desktop, behind the icons. Sliders set how many flakes, how big, how fast and how far they sway."
+    setting-target "appearance.desktop-snow"
+    action-label "Open this setting"
+  }
+
+  item icon="keyboard" {
+    title "Ctrl+Enter shows a file in DirectLook"
+    body "With the cursor on a file, Ctrl+Enter shows it in DirectLook, whatever program Enter would open it with."
+  }
+}
+----
+
+.JSON example
+[source,json]
+----
+{
+  "version": "1.3.3",
+  "summary": "Snow on the desktop, a softer selection, a Dock that can touch the screen edge, and right-to-left languages.",
+  "fullNotesHost": "GitHub",
+  "fullNotesUrl": "https://github.com/example/example-app/releases/tag/v1.3.3",
+  "items": [
+    {
+      "icon": "snowflake",
+      "title": "Snow on the desktop",
+      "body": "In season, snow falls over the wallpaper of the desktop, behind the icons. Sliders set how many flakes, how big, how fast and how far they sway.",
+      "settingTarget": "appearance.desktop-snow",
+      "actionLabel": "Open this setting"
+    },
+    {
+      "icon": "keyboard",
+      "title": "Ctrl+Enter shows a file in DirectLook",
+      "body": "With the cursor on a file, Ctrl+Enter shows it in DirectLook, whatever program Enter would open it with."
+    }
+  ]
+}
+----
+
+== Adaptation by delivery class
+
+[cols="1,2",options="header"]
+|===
+| Delivery class | Expected implementation
+
+| **Desktop GUI**
+| Required (Band A). Baseline **What's new** tab/section in Settings (and optional Help menu link); shown once on next launch after upgrade with opt-out toggle.
+
+| **Web app (signed-in / interactive)**
+| Required (Band A). Dedicated revisitable route or Settings section reachable from user menu or Settings; non-blocking badge/drawer after deploy. Marketing and brochure sites are N/A.
+
+| **Mobile app**
+| Required (Band A). Revisitable **What's new** screen in Settings; soft, non-blocking highlight once after store upgrade (store notes alone are not enough).
+
+| **TUI**
+| Adapted. Keybind or Help/About pane showing the latest highlights and versioned link.
+
+| **Libraries, CLIs, headless services**
+| N/A. Keep the full changelog in the repository and release tags.
+|===
+
+== Acceptance checklist
+
+* [ ] Revisitable **What's new** surface exists inside the app (never solely a dismissible toast/modal)
+* [ ] Shows automatically once on the next launch after updating to a newer version (skipped on fresh installs)
+* [ ] User toggle can disable automatic post-update pop-open without hiding the Settings page
+* [ ] Hero banner displays exact version from single source of truth + one concise summary sentence
+* [ ] 3–7 curated user-visible cards with distinct semantic icons, sentence-case titles, and calm plain-language copy
+* [ ] Every `Open this setting` button navigates directly to and focuses the exact control; cards without a setting omit the button
+* [ ] Footer link points directly to the matching version's full release notes on the right host
+* [ ] Readable in both light and dark modes
+
+== Dev-Centr team members
+
+Internal wiring for Dev-Centr's shared libraries (`app-essentials`, `dui`, `configui-binders`), `.devcentr/file-ownership.kdl` claims, `@probeAnchor` verification, private-repo footer links, and owned-app rollout lives on the member-only docs site:
+
+* link:https://team.docs.devcentr.org/home/how-to/in-app-changelog-standard/[In-app changelog standard (team docs)] (Cloudflare Access; GitHub org members)
+
+== Related
+
+* xref:explanation/architecture/software-product-essentials.adoc[Software Product Essentials]
+* xref:explanation/architecture/auxiliary-features.adoc[Auxiliary features catalog]
+* xref:explanation/architecture/automatic-updates.adoc[Automatic updates]
+* xref:explanation/architecture/types/gui-apps.adoc[GUI apps]
+* xref:explanation/architecture/classes/desktop.adoc[Desktop template]
+* xref:explanation/architecture/classes/web.adoc[Web template]
+* xref:explanation/architecture/classes/mobile.adoc[Mobile template]
+* xref:reference/app-essentials-checklist.adoc[App essentials checklist]
+* xref:reference/auxiliary-features-checklist.adoc[Auxiliary features checklist]

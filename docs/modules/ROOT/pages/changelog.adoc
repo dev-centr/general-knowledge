@@ -1,6 +1,14 @@
 = Changelog
-:page-last-author: name=Ryan Johnson; harness=antigravity; model=unknown
-:page-last-edited: 2026-12-07
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-22
+
+== 2026-12-22
+
+=== In-app changelog standard (What's new)
+
+* Added xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog] with embedded `rustyfiles` v1.3.3 reference screenshots, element-by-element authoring prompts, and KDL/JSON data examples.
+* Promoted **What's new** / **In-app changelog** to Band A across Software Product Essentials, Auxiliary Features, GUI Apps, Desktop/Web/Mobile class templates, printable checklists, and CentrMark `.cmk` templates.
+* Detail: xref:changelog-details/2026-12-22 - in-app-changelog-standard.adoc[In-app changelog standard (What's new)].
 
 == 2026-12-07
 

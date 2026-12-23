@@ -24,10 +24,10 @@ Mark N/A only with a written reason (e.g. “marketing site — no accounts”).
 * [ ] Preferences with reset
 * [ ] Crash breadcrumb
 * [ ] Signed installer + uninstall
+* [ ] What's new (revisitable in Settings + shown once after update)
 
 === Band B
 
-* [ ] What's new after update
 * [ ] First-run / onboarding
 * [ ] Single-instance (or documented multi)
 * [ ] Protocol/file handlers cleaned on uninstall
@@ -62,10 +62,10 @@ Deep dive:: xref:explanation/architecture/classes/desktop.adoc[Desktop template]
 * [ ] CSP/security headers baseline
 * [ ] Agent-operable UI surface (WebMCP `document.modelContext` entry-point/nav/form tools on all sites including marketing/docs; interactive state/action bridge with safety gates on apps)
 * [ ] PWA reload prompt (if service worker)
+* [ ] What's new (revisitable in-app changelog for signed-in apps; marketing sites N/A)
 
 === Band B
 
-* [ ] What's new
 * [ ] Account settings (+ deletion if required)
 * [ ] Support contact with build id
 * [ ] Feature-flag dump
@@ -93,10 +93,10 @@ Deep dive:: xref:explanation/architecture/classes/web.adoc[Web template]
 * [ ] Push consent + settings toggle (if used)
 * [ ] Offline/sync indicators (if sync matters)
 * [ ] Account deletion flow (if accounts)
+* [ ] What's new on update (revisitable in Settings + non-blocking highlight)
 
 === Band B
 
-* [ ] What's new on update
 * [ ] Deep/universal links verified
 * [ ] Backup/restore documentation
 * [ ] Tasteful in-app review prompts

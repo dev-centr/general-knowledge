@@ -28,12 +28,12 @@ Stable ids: trailing `{id="…"}`.
 [ ] Push consent + settings toggle (if used) {id="mobile.a.push-consent"}
 [ ] Offline/sync indicators (if sync matters) {id="mobile.a.offline-sync"}
 [ ] Account deletion flow (if accounts) {id="mobile.a.account-deletion"}
+[ ] What's new on update (revisitable in Settings + non-blocking highlight) {id="mobile.a.whats-new"}
 :::
 
 ## Band B — support and retention
 
 ::: checklist [type="progress" id="mobile-b"]
-[ ] What's new on update {id="mobile.b.whats-new"}
 [ ] Deep/universal links verified {id="mobile.b.deep-links"}
 [ ] Backup/restore documentation {id="mobile.b.backup-restore"}
 [ ] Tasteful in-app review prompts {id="mobile.b.review-prompts"}

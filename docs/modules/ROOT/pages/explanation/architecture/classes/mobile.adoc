@@ -60,8 +60,8 @@ GUI artifact notes: xref:explanation/architecture/types/gui-apps.adoc[GUI apps].
 | Honest state when airplane mode or sync lag matters to the job
 
 | **What's new on update**
-| B
-| Soft highlight of changes after upgrade (don't block startup)
+| A
+| Revisitable **What's new** screen in Settings + soft non-blocking highlight once after upgrade — xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
 
 | **Deep links / universal links**
 | B

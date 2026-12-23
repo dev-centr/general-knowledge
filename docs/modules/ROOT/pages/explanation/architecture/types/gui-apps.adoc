@@ -20,6 +20,7 @@ For the full Band A/B/C auxiliary matrices, use the delivery-class templates (GU
 2. **Debug Information**: redacted OS/arch, toolkit, channel/policy, daemon health, config dir summary, **Copy debug info** clipboard button, and **Export debug dump…** button.
 3. **Application Logs**: visible log file and logs folder paths, clickable **Open log file** and **Open logs folder** actions, and **Debug logging (verbose)** toggle (backed by a rotating logger that writes a version/build/channel banner on startup).
 --
+* **In-app changelog (What's new)** — revisitable inside Settings (adjacent to Updates & Diagnostics, optionally reachable from Help) and shown once on the next launch after updating to a newer version (suppressed on fresh installs, with an opt-out toggle for auto-open); curated `rustyfiles`-style cards with conditional `Open this setting` buttons and a footer link to the full release notes — xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
 * **Installer** with uninstall (desktop) — xref:explanation/architecture/distribution-and-packaging.adoc[Distribution]; formats: xref:explanation/architecture/distribution-and-packaging/package-formats-by-software-type.adoc[Package formats by software type]
 * **Shared libraries**: reuse `dev-centr/app-essentials` for updater/logging/redaction/handoff and `dlang-supplemental/dui` or `dev-centr/configui-binders` for UI cards instead of per-app copies.
 
@@ -54,5 +55,5 @@ Stores own distribution and updates; you still need in-app version display, Help
 * [ ] Update path live on every supported desktop OS
 * [ ] Signed installer + uninstall (desktop)
 * [ ] Open logs / config from UI
-* [ ] Changelog linked from About or Help
+* [ ] Revisitable in-app changelog (**What's new** in Settings + shown once after update) — xref:explanation/architecture/in-app-changelog.adoc[standard]
 * [ ] Class template rows triaged (desktop and/or mobile)

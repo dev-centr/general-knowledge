@@ -33,6 +33,7 @@ Stable ids: trailing `{id="…"}` — agents update the sidecar by id.
 
 ::: checklist [type="progress" id="gui"]
 [ ] About dialog with version + build id {id="gui.about"}
+[ ] Revisitable in-app changelog (What's new in Settings + shown once after update) {id="gui.in-app-changelog"}
 [ ] Help entry (docs + report issue) {id="gui.help"}
 [ ] Debug dump button {id="gui.debug-dump"}
 [ ] Open logs folder {id="gui.open-logs"}

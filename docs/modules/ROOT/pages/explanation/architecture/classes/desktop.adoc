@@ -57,8 +57,8 @@ Legend: **A** = 1.0 band · **B** = support/retention · **C** = fleets/scale ·
 | Signed package; ARP/Applications entry; clean uninstall — xref:explanation/architecture/distribution-and-packaging.adoc[Distribution]; formats: xref:explanation/architecture/distribution-and-packaging/package-formats-by-software-type.adoc[Package formats by software type]
 
 | **What's new**
-| B
-| Post-update notes or changelog link from About/Help
+| A
+| Revisitable in-app changelog (baseline in Settings + shown once on next launch after update; opt-out toggle; curated cards, `Open this setting` buttons, and full release notes link) — xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
 
 | **First-run / onboarding**
 | B
@@ -159,6 +159,7 @@ View …
 Help
   Documentation
   Keyboard Shortcuts
+  What's new
   Check for Updates…
   Report Issue…
   About <App>

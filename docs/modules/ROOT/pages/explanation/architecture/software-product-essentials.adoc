@@ -46,6 +46,10 @@ Every artifact that leaves your machine should cover these concerns *in a form t
 | Users can move to a newer build without hunting a zip on a random page—especially on Windows
 | xref:explanation/architecture/automatic-updates.adoc[Automatic updates]
 
+| **In-app changelog (What's new)**
+| Revisitable release highlights inside the app (baseline in Settings + shown once after update), with setting deep links and a link to full release notes
+| xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
+
 | **Distribution**
 | Install, upgrade, and uninstall via the platform’s expected channel (MSI/winget, pkg, AppImage, crates.io, …)
 | xref:explanation/architecture/distribution-and-packaging.adoc[Distribution and packaging]
@@ -125,6 +129,14 @@ Legend: **R** = required for a mature product · **A** = adapt (different UX) ·
 | A
 | R
 | A
+
+| In-app changelog (What's new)
+| —
+| R
+| —
+| A
+| A
+| —
 
 | Installer / package
 | A

@@ -1,0 +1,14 @@
+= 2026-12-22
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== In-app changelog standard (What's new)
+
+Added xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog] as the public standard for revisitable **What's new** release views inside end-user applications.
+
+=== Key additions
+
+* Embedded reference screenshots from `gelenmedya/rustyfiles` v1.3.3 (`in-app-changelog-rustyfiles-top.jpg` and `in-app-changelog-rustyfiles-bottom.png`) illustrating the hero banner card, curated icon-and-copy cards, conditional `Open this setting` buttons, and footer link to the full release notes.
+* Added copy-ready element-by-element authoring prompts (eyebrow/title, summary lede, curation, card title, card body, icon selection, conditional setting button, and footer link) with length, simplicity, and verbal-style guidance plus KDL/JSON schema examples.
+* Promoted **What's new** / **In-app changelog** from Band B to **Band A (required)** across Software Product Essentials, Auxiliary Features, GUI Apps, Desktop/Web/Mobile delivery-class templates, printable checklists, and CentrMark `.cmk` templates.
+* Added a member-only link to the Dev-Centr team SOP on `team.docs.devcentr.org`.

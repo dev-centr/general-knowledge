@@ -57,8 +57,8 @@ Dense UI architecture notes: xref:explanation/architecture/ui-heavy-web-apps.ado
 | *Required if you ship a service worker:* detect waiting worker → prompt reload
 
 | **What's new**
-| B
-| In-app release notes or changelog for signed-in product changes
+| A
+| Revisitable in-app changelog (Settings or dedicated route) for signed-in interactive web apps; marketing and brochure sites mark N/A — xref:explanation/architecture/in-app-changelog.adoc[In-App Changelog]
 
 | **Account settings**
 | B
