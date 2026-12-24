@@ -1,0 +1,23 @@
+---
+title: README internationalization discovery and resolution
+---
+flowchart LR
+  accTitle: README internationalization discovery and resolution
+  accDescr: Repository README files in root and readme/ are parsed against BCP 47 locale rules, matched deterministically against explicit choice and OS or Accept-Language preferences, and rendered in native viewers with RTL and relative-path handling while root README remains the GitHub fallback.
+  files["Repository READMEs\nREADME.<ext>\nREADME.<locale>.<ext>\nreadme/README.<locale>.<ext>"]
+  parse["Discovery & BCP 47 parser\nISO 639 validation\nRoot > readme/ precedence\nOptional declared locale"]
+  match["Locale matcher\n1. Exact match\n2. zh-Hans / zh-Hant map\n3. Prefix & sibling fallback\n4. Root default (or en)"]
+  viewer["Conforming viewer\nProjects / DevHome / PackageHub\nSwitcher + RTL + base dir\nStrips manual link-bar"]
+  forge["Forge fallback (GitHub)\nRoot README.<ext>\nOptional bounded link-bar\n<!-- readme-i18n:start/end -->"]
+
+  files --> parse --> match --> viewer
+  files -. "default face" .-> forge
+
+  class files primary
+  class parse,match secondary
+  class viewer success
+  class forge warning
+  classDef primary fill:#ffffff,stroke:#2c2c2c,color:#1a1a1a,stroke-width:2px
+  classDef secondary fill:#e8f0ea,stroke:#1f3a2e,color:#1a1a1a,stroke-width:2px
+  classDef success fill:#1f3a2e,stroke:#1f3a2e,color:#f7f3e8,stroke-width:2px
+  classDef warning fill:#f7f3e8,stroke:#6b5a3e,color:#1a1a1a,stroke-width:2px

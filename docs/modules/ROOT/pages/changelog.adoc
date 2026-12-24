@@ -1,6 +1,14 @@
 = Changelog
 :page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
-:page-last-edited: 2026-12-22
+:page-last-edited: 2026-12-24
+
+== 2026-12-24
+
+=== README internationalization standard
+
+* Added xref:reference/readme-internationalization.adoc[README internationalization] specifying the `README.<locale>.<ext>` filename grammar, ISO 639/BCP 47 validation, `readme/` and root layout precedence, default-locale declaration, deterministic fallback matching, RTL and endonym display, manual link-bar deduplication, and HTTP `Vary: Accept-Language` rules.
+* Added the themed orientation diagram `readme-i18n-resolution.svg` (`.mmd` source and `.host.svg` / `.theme.json` artifacts).
+* Detail: xref:changelog-details/2026-12-24 - readme-internationalization-standard.adoc[README internationalization standard].
 
 == 2026-12-22
 

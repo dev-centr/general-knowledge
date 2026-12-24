@@ -1,0 +1,17 @@
+= 2026-12-24
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== README internationalization standard
+
+Published the canonical xref:reference/readme-internationalization.adoc[README internationalization] specification defining how repositories store translated READMEs (`README.<locale>.<ext>` at the repo root or inside `readme/`, matching the `Ray-lea/Argus` convention) and how viewers and package registries resolve and switch between them automatically.
+
+=== Key decisions
+
+* **Single-dot separator:** `README.<locale>.<ext>` avoids ambiguity with BCP 47 hyphens such as `pt-BR` and `zh-Hans-CN`.
+* **False-positive guard:** primary language subtags validate against ISO 639-1 plus a curated ISO 639-2/3 allowlist so files such as `README.dev.md` or `README.old.md` are ignored.
+* **Dual layout support:** scans both repository root and `readme/`, with root taking precedence for the same locale and extension order `md > markdown > adoc > asciidoc > cmk > rst > txt`.
+* **Declared default locale:** root `README.<ext>` may declare its language via `<!-- readme-locale: <bcp47> -->` or AsciiDoc `:lang: <bcp47>`.
+* **Deterministic negotiation:** exact -> Chinese script/region equivalence -> prefix stripping -> primary-language sibling -> root default (or `en`).
+* **Forge interop:** viewers strip bounded `<!-- readme-i18n:start/end -->` and `<!-- languages:start/end -->` blocks when rendering a native switcher.
+* **Conforming implementations:** DevCentr Projects, DevCentr Home's fallback Project Browser, and PackageHub (`packagehub.dev` and `/api/catalog/v1/libraries/{id}/readme`).

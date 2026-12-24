@@ -73,6 +73,7 @@
 ** xref:reference/git-ai-attribution-in-guest-repositories.adoc[Git AI attribution in guest repositories]
 ** xref:reference/pnpm-run-routing.adoc[pnpm run routing]
 ** xref:reference/package-registries.adoc[Package Registries]
+** xref:reference/readme-internationalization.adoc[README internationalization]
 ** xref:reference/app-essentials-checklist.adoc[App Essentials Checklist]
 ** xref:reference/auxiliary-features-checklist.adoc[Auxiliary Features Checklist]
 ** xref:reference/checklist-sidecar.adoc[Checklist Sidecar]

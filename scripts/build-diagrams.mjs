@@ -53,6 +53,7 @@ const sources = [
   'agent-ui-surface-layers',
   'agent-ui-adoption-flow',
   'windows-path-truncation-flow',
+  'readme-i18n-resolution',
   'graphics/gpu-api-jobs',
   'graphics/gpu-api-stack',
   'graphics/gpu-api-translations',

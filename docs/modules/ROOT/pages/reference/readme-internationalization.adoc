@@ -1,0 +1,243 @@
+= README internationalization
+:description: Canonical specification for multi-language repository READMEs using README.<locale>.<ext>, BCP 47 locale matching, directory layout precedence, RTL handling, and forge fallback compatibility.
+:page-audience: Repository authors, forge maintainers, and package registry implementers
+:page-usage-context: Reference specification on the general-knowledge hub — follow when authoring localized READMEs or implementing automatic README language switching in viewers and registries
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=Gemini 4 Neon
+:page-last-edited: 2026-12-24
+:page-created: 2026-12-24
+:page-published: 2026-12-24
+:page-diataxis: reference
+:page-doc-type: reference
+:page-status: published
+:page-keywords: README, internationalization, i18n, BCP 47, localization, PackageHub, DevCentr Projects, DevCentr Home
+:page-lang: en
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+Most Git hosts render only a single root `README.<ext>` file and offer no built-in language switcher. Authors who translate their README end up maintaining fragile, hand-linked badge bars across every translated file. The **`README.<locale>.<ext>`** convention solves this with a minimal, forge-compatible filename schema that conforming tools detect automatically to pick the reader's preferred language and expose a native switcher—while keeping the root `README.<ext>` readable on hosts that do not yet implement the standard.
+
+This specification formalizes the pattern popularized by repositories such as https://github.com/Ray-lea/Argus[`Ray-lea/Argus`] (which stores `README.md` at the root and 12 translations under `readme/README.<locale>.md`) and `@biomejs/biome` (flat root `README.<locale>.md`).
+
+[.themed-svg]
+image::readme-i18n-resolution.svg["README internationalization discovery and resolution: repository README files flow through BCP 47 parsing and deterministic locale matching into conforming native viewers, while root README remains the GitHub fallback"]
+
+== Filename grammar
+
+A conforming README filename uses a single dot (`.`) between the stem, the optional locale tag, and the file extension. Using `.` avoids ambiguity with BCP 47 hyphens (`pt-BR`, `zh-Hans-CN`).
+
+[cols="1,2,2",options="header"]
+|===
+| Role | Pattern | Examples
+
+| Default (unlocalized) README
+| `README.<ext>` (root only)
+| `README.md`, `README.adoc`, `README.cmk`
+
+| Localized README
+| `README.<locale>.<ext>`
+| `README.en.md`, `README.pt-BR.md`, `README.zh-TW.adoc`, `README.zh-Hans.md`
+|===
+
+Stem matching is case-insensitive during discovery; canonical output casing is uppercase `README`.
+
+=== Supported extensions and priority
+
+When multiple formats exist for the same locale within the same directory, viewers select the earliest extension in this priority order (case-insensitive):
+
+. `md`
+. `markdown`
+. `adoc`
+. `asciidoc`
+. `cmk`
+. `rst`
+. `txt`
+
+=== BCP 47 locale validation and canonicalization
+
+`<locale>` must match the restricted BCP 47 form (case-insensitive on input):
+
+[source,regex]
+----
+^[a-z]{2,3}(?:-[a-z]{4})?(?:-(?:[a-z]{2}|[0-9]{3}))?$
+----
+
+Canonicalization normalizes subtag casing:
+
+* **Primary language** (2 or 3 letters): lowercase (`en`, `zh`, `pt`, `ja`, `yue`).
+* **Optional script** (4 letters): Title Case (`Hans`, `Hant`, `Latn`, `Cyrl`, `Arab`).
+* **Optional region** (2 letters or 3 digits): UPPERCASE (`CN`, `TW`, `HK`, `BR`, `US`, `GB`) or UN M.49 digits (`419`).
+
+[IMPORTANT]
+====
+**False-positive guard:** Conforming parsers MUST NOT accept arbitrary 2- or 3-letter words as locales. Files such as `README.dev.md`, `README.old.md`, `README.bak.md`, `README.tmp.md`, `README.api.md`, `README.cli.md`, `README.win.md`, and `README.mac.md` are **not** translations and MUST be ignored.
+
+Validate the primary language subtag against the closed ISO 639-1 two-letter registry (~184 codes, excluding `kr` because it is routinely misused for Korean `ko` instead of Kanuri) plus the curated ISO 639-2/3 allowlist for widely translated languages without a 2-letter tag: `ast`, `ceb`, `ckb`, `fil`, `haw`, `jbo`, `kab`, `kok`, `mai`, `mni`, `nds`, `pap`, `scn`, `tok`, `wuu`, `yue`. Non-ISO country-as-language tags (such as `jp` instead of `ja`) and ambiguous `kr` are rejected as non-conformant.
+====
+
+== Directory layouts and precedence
+
+Conforming tools scan **both** standard locations:
+
+[cols="2,1,2",options="header"]
+|===
+| Layout | Recommended when | Example paths
+
+| **Subdirectory (`readme/`)**
+| 3 or more translations (keeps repo root clean)
+| `README.md`, `readme/README.en.md`, `readme/README.ja.md`, `readme/README.pt-BR.md`
+
+| **Flat (repository root)**
+| 1–2 translations
+| `README.md`, `README.zh-CN.md`
+|===
+
+The `readme/` directory name is matched case-insensitively on discovery; canonical authoring casing is lowercase `readme/`.
+
+=== Precedence rules
+
+. For the same normalized `<locale>`, a root-level `README.<locale>.<ext>` **wins** over `readme/README.<locale>.<ext>`.
+. Within the same directory and locale, the earliest extension in the priority list (`md > markdown > adoc > asciidoc > cmk > rst > txt`) **wins**.
+. The root unlocalized `README.<ext>` is **always retained** with `isDefault = true`, even when an explicit translation exists for the same language (for example, in `Ray-lea/Argus`, root `README.md` is Simplified Chinese and `readme/README.en.md` is English).
+
+== Declaring the default README locale
+
+Because `README.<ext>` has no locale in its filename, authors may declare its language in the first **25 lines** so matchers can route readers to it accurately instead of showing a duplicate or falling back blindly.
+
+[cols="1,2,2",options="header"]
+|===
+| Format | Syntax | Example
+
+| Markdown, CentrMark, HTML
+| `<!-- readme-locale: <bcp47> -->` (case-insensitive key)
+| `<!-- readme-locale: zh-CN -->`
+
+| AsciiDoc (`.adoc`, `.asciidoc`)
+| `:lang: <bcp47>` or `// readme-locale: <bcp47>`
+| `:lang: ja`
+|===
+
+When declared with a valid BCP 47 tag, the default entry participates in locale matching under that tag and displays as `<Native Name> (Default)` (for example, `简体中文 (Default)`). When undeclared, its display label is `Default`.
+
+== Deterministic locale matching
+
+Given an ordered list of preferred locales (from explicit user choice / `?lang=` query parameter, followed by OS locale or HTTP `Accept-Language` ordered by `q=` weight; POSIX forms such as `en_US.UTF-8@euro` normalize to `en-US`):
+
+For each preferred locale `P` in order:
+
+. **Exact match:** match any variant whose effective locale (`locale || declaredLocale`) equals `P` (case-insensitive).
+. **Chinese script/region equivalence:**
+  * `zh-Hans`, `zh-Hans-CN`, `zh-CN`, `zh-SG`, `zh-Hans-SG` match any of `{zh-CN, zh-Hans, zh-Hans-CN}` (prefer exact first).
+  * `zh-Hant`, `zh-Hant-TW`, `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant-HK` match any of `{zh-TW, zh-Hant, zh-Hant-TW, zh-HK}`.
+. **Prefix stripping:** strip the right-most subtag repeatedly (`zh-Hans-CN` -> `zh-Hans` -> `zh`, `pt-BR` -> `pt`, `en-GB` -> `en`) and test for an exact match.
+. **Primary-language sibling:** match a variant sharing the same primary language subtag (for example, `pt` -> `pt-BR`). Do **not** cross Simplified and Traditional Chinese when `P` specifies an explicit script or region unless only one `zh-*` variant exists.
+
+If no preference matches:
+
+[start=5]
+. **Default fallback:** select the root `isDefault` `README.<ext>`. If the repository has no root default (only localized files), select `en` (or the first `en-*` variant), otherwise index `0`.
+
+=== Worked examples
+
+[cols="1,2,2",options="header"]
+|===
+| Requested | Available variants | Selected (step)
+
+| `en-US`
+| `README.md` (`zh-CN`), `readme/README.en.md` (`en`)
+| `readme/README.en.md` (3: prefix strip `en-US` -> `en`)
+
+| `zh-Hans-SG`
+| `README.md` (`zh-CN`), `readme/README.zh-TW.md` (`zh-TW`)
+| `README.md` (2: Simplified Chinese equivalence)
+
+| `zh-HK`
+| `README.md` (`zh-CN`), `readme/README.zh-TW.md` (`zh-TW`)
+| `readme/README.zh-TW.md` (2: Traditional Chinese equivalence)
+
+| `pt`
+| `README.md` (`zh-CN`), `readme/README.pt-BR.md` (`pt-BR`)
+| `readme/README.pt-BR.md` (4: primary-language sibling)
+
+| `de-AT`
+| `README.md` (`zh-CN`), `readme/README.en.md` (`en`)
+| `README.md` (5: default fallback)
+|===
+
+An explicit `lang=default` selector bypasses steps 1–4 and selects the root `isDefault` entry directly.
+
+== Relative paths, RTL, endonyms, and link-bar deduplication
+
+=== Relative links and media
+
+Relative links and image paths inside `readme/README.<locale>.<ext>` MUST resolve relative to that file's parent directory (`readme/`), matching GitHub blob rendering. For example, `../resources/logo.svg` inside `readme/README.en.md` resolves to `resources/logo.svg` at the repository root.
+
+=== Right-to-left (RTL) locales
+
+Viewers emit `dir="rtl"` (HTML) or an RTL layout badge (desktop) when the effective locale has:
+
+* primary subtag in `{ar, ckb, dv, fa, he, iw, ps, sd, ug, ur, yi}`, or
+* script subtag in `{Arab, Hebr, Syrc, Thaa}`.
+
+=== Native endonyms
+
+Language switchers display each language in its own native script (endonym)—such as `English`, `简体中文`, `繁體中文`, `日本語`, `한국어`, `Español`, `Français`, `Português (Brasil)`, `Русский`, `Українська`, `Türkçe`, and `العربية`—falling back to the normalized BCP 47 tag when not in the built-in table. Always set the HTML `lang` attribute to the effective BCP 47 tag.
+
+=== Manual link-bar deduplication
+
+For hosts without native switching (such as GitHub), authors may include a hand-linked switcher wrapped in bounded HTML comments:
+
+[source,markdown]
+----
+<!-- readme-i18n:start -->
+<p align="center">
+  <a href="../README.md">简体中文</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.ja.md">日本語</a>
+</p>
+<!-- readme-i18n:end -->
+----
+
+Conforming viewers that render their own native language switcher (`variants.length > 1`) SHOULD strip bounded blocks delimited by either:
+
+* `<!-- readme-i18n:start ... -->` … `<!-- readme-i18n:end -->` (standard)
+* `<!-- languages:start ... -->` … `<!-- languages:end -->` (`Ray-lea/Argus` compatibility)
+
+== HTTP caching and web semantics
+
+* When a web page or API endpoint negotiates the README from `Accept-Language` (no explicit `?lang=` query parameter) and more than one variant exists, responses MUST include `Vary: Accept-Language`.
+* Language switcher links SHOULD be ordinary `<a href="...?lang=..." hreflang="...">` links so crawlers and non-JS browsers can read every translation.
+* Always sanitize or escape rendered markup before emitting HTML; never pass raw `<script>`, `javascript:`, or untrusted HTML through.
+
+== Conforming implementations
+
+[cols="1,2,2",options="header"]
+|===
+| Implementation | Surface | Notes
+
+| **DevCentr Projects** (`dev-centr/projects`)
+| Standalone desktop project browser
+| Scans root + `readme/`, auto-selects from `--locale` / OS locale, inline rendered README card with native `SelectBox` switcher, RTL badge, pinned locale across repos, and sidebar coverage tags
+
+| **DevCentr Home** (`dev-centr/devhome`)
+| Built-in Project Browser fallback
+| Hallmark toolbar counts discovered README variants and opens a fixed-height `ReadmeViewerModal` with language switcher and external open actions
+
+| **PackageHub** (`packagehub.dev` / `dev-centr/packagehub`)
+| Library Store web catalog + Catalog API
+| Stores variants in D1 (`library_readmes`), serves `GET /api/catalog/v1/libraries/{id}/readme?lang=`, negotiates `Accept-Language` with `Vary: Accept-Language`, renders XSS-safe HTML with `lang`/`dir="rtl"`, resolves `readme/` relative URLs, strips manual link bars, and exposes `get_library_readme` via WebMCP
+|===
+
+== See also
+
+* https://github.com/Ray-lea/Argus[`Ray-lea/Argus`] — real-world repository using `README.md` plus `readme/README.<locale>.md`
+* xref:reference/package-registries.adoc[Package registries]
+* xref:reference/mojibake-signatures.adoc[Mojibake signatures] — keeping native endonyms UTF-8 clean on Windows
