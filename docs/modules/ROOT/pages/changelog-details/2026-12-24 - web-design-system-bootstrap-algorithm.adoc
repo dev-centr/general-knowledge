@@ -1,0 +1,10 @@
+= Web design system bootstrap algorithm
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-24
+
+Documented a practical greenfield workflow for letting AI coding agents build coherent web design systems before fanning out marketing pages:
+
+* Added xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI] with the four canonical complexity tiers (`minimal`, `editorial`, `expressive`, `system`), the mandatory user confirmation gate, bounded light/dark WCAG AA swatch generation, single anchor-slice stress testing, utility role inference, and codification into `src/styles/design-system.css`, `DESIGN.md`, and optional `public/.well-known/design-system.kdl`.
+* Added themed Mermaid orientation diagram `web-design-system-loop` (`.mmd`, `.theme.json`, `.fixed.svg`, `.svg`, `.host.svg`) and registered it in `scripts/build-diagrams.mjs`.
+* Expanded xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design] (why blind upfront systems turn generic, and how domain-driven complexity + swatch inference solves both failure modes) and xref:reference/ai-site-design-contract.adoc[AI site design contract] (tier lookup table, codification artifacts, and greenfield prompt shapes).
+* Updated xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site], `docs/modules/ROOT/nav.adoc`, and `docs/modules/ROOT/pages/how-to/index.adoc`.

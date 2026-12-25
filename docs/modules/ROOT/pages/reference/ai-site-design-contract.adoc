@@ -3,8 +3,8 @@
 :page-audience: Developers shipping a public site with an AI coding agent
 :page-usage-context: Reference lookup while tightening an existing site. The procedure is the how-to; the reason is the explanation.
 :page-orig-author: Ryan Johnson
-:page-last-author: Cursor agent on behalf of Ryan Johnson
-:page-last-edited: 2026-11-12
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-24
 :page-created: 2026-11-12
 :page-published: 2026-11-12
 :page-diataxis: reference
@@ -94,6 +94,61 @@ Self-host the files you ship.
 | The existing `--radius-*` step
 |===
 
+== Design-system complexity tiers
+
+Pick one tier after evaluating the problem domain and confirming it with the user before generating swatches or marketing pages.
+The procedure is xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI].
+
+[cols="1,2,1,1,2", options="header"]
+|===
+| Tier | Neutral ramp | Accent budget | Gradient / surface budget | Best fit
+
+| `minimal`
+| 3-step (`primary`, `muted`, `elevated`) + 2 ink + 2 border
+| 1 primary signal accent
+| 0 decorative gradients (flat surfaces + optional subtle grid)
+| Developer tools, CLIs, libraries, engineering hubs, technical docs
+
+| `editorial`
+| 3-step + subtle structural texture
+| 1 primary interactive accent + 1 restrained secondary/warm landmark accent
+| 0–1 subtle ambient tint/wash; no loud gradient backgrounds
+| Multi-product developer ecosystems, B2B SaaS, craft/publishing sites
+
+| `expressive`
+| Layered neutrals / tinted surfaces
+| 2–3 coordinated accents with explicit roles
+| 1–2 deliberate directional/mesh gradient or material swatches
+| Consumer brands, creative tools, media/games, event or launch pages
+
+| `system`
+| Multi-surface / multi-theme token matrix
+| Suite-wide semantic + per-product accents
+| Controlled per surface; machine-readable export
+| Multi-app ecosystems spanning marketing site, docs hub, wiki, and apps
+|===
+
+== Codification artifacts
+
+Keep these in sync whenever tokens, roles, or the complexity tier change:
+
+[cols="1,1,2", options="header"]
+|===
+| Artifact | Canonical path | Job
+
+| CSS token contract
+| `src/styles/design-system.css`
+| Pure, framework-agnostic custom properties, base rules, focus ring, motion, and diagram bindings imported first by the app stylesheet.
+
+| Prose design system
+| `DESIGN.md`
+| Direction, complexity tier, light/dark tables, allowed/disallowed color & gradient roles, type scale, radii/spacing, band cadence, anti-patterns, and evolution steps.
+
+| Machine-readable export (optional)
+| `public/.well-known/design-system.kdl`
+| Automated token sync for Antora docs hubs (`@antora-supplemental/design-system`), wikis, and sibling apps.
+|===
+
 == Prompt shapes
 
 Hand the model one of these.
@@ -101,10 +156,16 @@ A paragraph that only describes a mood leaves the defaults in the table above in
 
 [cols="1,2", options="header"]
 |===
-| What you attach | What you ask
+| What you attach / stage | What you ask
 
-| `THEME.md` or the token file
-| Implement this screen with these tokens only. Audit the JSX and replace raw palette classes.
+| Product brief / existing brand mark (greenfield)
+| Evaluate this product's domain, audience, and content density. Recommend a design-system complexity tier (`minimal`, `editorial`, `expressive`, or `system`) with its swatch/gradient budget, and wait for my confirmation before generating swatches or pages.
+
+| Confirmed tier + brand brief
+| Generate paired light and dark color (and gradient, if tier permits) inspiration swatches within the tier budget, verified for WCAG AA contrast. Stress-test them on one anchor slice (hero + 2–3 contrasting bands with real copy), then infer explicit roles and codify `src/styles/design-system.css`, `DESIGN.md`, and optional `design-system.kdl`.
+
+| `DESIGN.md` / `THEME.md` or the token file
+| Implement this screen with these tokens only. Audit the markup and replace raw palette classes.
 
 | One section screenshot
 | Rebuild this component with the spacing scale, border opacity, and type hierarchy in the image. Keep this data model.
@@ -120,7 +181,8 @@ Canvas choice stays on xref:reference/web-design-tools.adoc[Web design tools].
 
 == Where this is used
 
-* xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site]
+* xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI] — greenfield domain -> tier gate -> swatches -> anchor slice -> codify
+* xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] — cleanup pass for an existing site
 * xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design]
 * xref:reference/notable-web-ui-designs.adoc[Notable web UI designs] — curated live and archived sites to use as concrete visual references
 * xref:explanation/infrastructure/vibe-coding-bootstrap.adoc[Vibe coding bootstrap] — studio setup, before visual work

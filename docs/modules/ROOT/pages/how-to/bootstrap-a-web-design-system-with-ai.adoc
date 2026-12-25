@@ -1,0 +1,128 @@
+= Bootstrap a web design system with AI
+:description: Evaluate the problem domain, confirm a complexity tier with the user, generate bounded light and dark swatches, stress-test one anchor slice, and codify CSS tokens plus DESIGN.md before fanning out marketing pages.
+:page-audience: Developers and designers starting or redesigning a public website with an AI coding agent
+:page-usage-context: How-to for starting a coherent web design system before writing multiple marketing pages. To repair drift on an existing site, see Tighten an AI-built site.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-24
+:page-created: 2026-12-24
+:page-published: 2026-12-24
+:page-diataxis: how-to
+:page-doc-type: how-to
+:page-status: published
+:page-keywords: design system, complexity tier, color swatches, CSS custom properties, DESIGN.md, AI web design
+:page-lang: en
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+Use this procedure when starting a website or planning a redesign before building multiple marketing pages.
+Why generating in a vacuum fails is xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design].
+Token names and tier definitions are xref:reference/ai-site-design-contract.adoc[AI site design contract].
+If the site already exists and has drifted, use xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] instead.
+
+[.themed-svg]
+image::web-design-system-loop.svg[alt="Flowchart of the five-step loop: evaluate the problem domain, propose a complexity tier and wait for user confirmation, generate bounded light and dark swatches verified for contrast, stress-test one anchor slice, infer utility roles and codify into CSS, DESIGN.md, and optional KDL, then fan out pages and evolve deliberately.",width=760]
+
+== 1. Evaluate the problem domain and propose a complexity tier
+
+Before picking colors or writing page markup, inspect the domain: audience, content density, existing brand marks or logos, how many page types exist, and whether downstream apps or docs hubs will inherit the tokens.
+
+Choose one of four canonical complexity tiers and present a short recommendation (two to three lines explaining the fit plus its swatch/gradient budget).
+**Stop and wait for the user to confirm or choose an alternate tier** before generating swatches or code.
+
+[cols="1,2,1,1,2", options="header"]
+|===
+| Tier | Neutral ramp | Accent budget | Gradient / surface budget | Best fit
+
+| `minimal`
+| 3-step (`primary`, `muted`, `elevated`) + 2 ink + 2 border
+| 1 primary interactive signal accent
+| 0 decorative gradients (flat surfaces + optional subtle grid)
+| Developer tools, CLIs, libraries, engineering-first hubs, technical docs
+
+| `editorial`
+| 3-step + subtle structural texture
+| 1 primary interactive accent + 1 restrained secondary/warm landmark accent
+| 0–1 subtle ambient tint/wash; no loud gradient backgrounds
+| Multi-product developer ecosystems, B2B SaaS, craft/publishing marketing sites
+
+| `expressive`
+| Layered neutrals or tinted surfaces
+| 2–3 coordinated accents with explicit roles
+| 1–2 deliberate directional/mesh gradient or material swatches (never generic purple/blue glass)
+| Consumer brands, creative tools, media/games, event or launch pages
+
+| `system`
+| Multi-surface / multi-theme token matrix
+| Suite-wide semantic plus per-product accents
+| Controlled per surface; machine-readable export (`design-system.kdl`)
+| Multi-app ecosystems spanning marketing site, docs hub, wiki, and desktop/web apps
+|===
+
+If the user already has a logo or brand color, anchor the recommendation to it rather than starting over.
+
+== 2. Generate bounded light and dark inspiration swatches
+
+Once the user confirms the tier, generate **only** the number of neutral, accent, and (when permitted) gradient/material swatches allowed by that tier's budget.
+
+. Pair **every** swatch with both its light-mode and dark-mode values immediately (no "add dark mode later").
+. Check WCAG AA contrast for foreground ink against every intended surface (`--surface-primary`, `--surface-muted`, `--surface-elevated`) in both light and dark modes.
+. Include a one-line hypothesis for each swatch's intended job so the next step can test real utility rather than decorative vibes.
+. Keep gradients out of `minimal` and restrained in `editorial`; when `expressive` uses a gradient swatch, assign it a concrete job (such as a single hero ambient wash or feature highlight) rather than flooding every section background.
+
+== 3. Stress-test on one anchor slice
+
+Do not generate a massive abstract token catalog in a vacuum, and do not build five or six marketing pages before seeing how the palette behaves.
+
+. Write the initial pure CSS token stylesheet (`src/styles/design-system.css` or equivalent) and a tiny set of core primitives (section band container, primary/secondary button, typography hierarchy, header/footer frame).
+. Build **one anchor slice**: either a live specimen/styleguide view or the homepage's hero plus two or three contrasting bands using **real copy** and **product-shaped UI** (a miniature workbench, diff, file list, or interactive showcase — not uniform empty cards).
+. Inspect light and dark modes at narrow (mobile) and wide (desktop) viewports.
+  Watch for hues that compete with each other, muted labels that lose contrast on tinted bands, and sections that fall into uniform card-grid monotony.
+
+== 4. Infer utility roles and codify into CSS, prose, and optional KDL
+
+Look at how the swatches actually performed on the anchor slice.
+Prune any swatch that did not earn its place, then write down what each remaining swatch **owns** and what it **must not do**.
+
+Lock the result into three coordinated artifacts:
+
+[cols="1,1,2", options="header"]
+|===
+| Artifact | Typical path | Responsibility
+
+| CSS token & primitive contract
+| `src/styles/design-system.css`
+| Framework-agnostic custom properties (`:root` + dark selector), base typography, focus ring, motion, reduced-motion clamp, and diagram bindings. Imported first by the app stylesheet so pages inherit rules mechanically.
+
+| Prose design system
+| `DESIGN.md`
+| Complexity tier, aesthetic direction, full light/dark token tables, allowed/disallowed role rules per color and gradient, type scale & letter-case rules, radius/spacing/elevation, band cadence, brand mark & motion, anti-patterns, and evolution steps.
+
+| Machine-readable export (optional)
+| `public/.well-known/design-system.kdl`
+| Needed when downstream Antora docs hubs (`@antora-supplemental/design-system`), wikis, or sibling apps consume the site's brand tokens automatically.
+|===
+
+TIP: When using Tailwind CSS v4, keep semantic utility classes such as `.eyebrow` inside `@layer components` rather than `@layer utilities` so per-element color overrides (for example `text-[var(--accent-warm)]`) work reliably.
+
+== 5. Fan out marketing pages and evolve deliberately
+
+. For every remaining page (product pages, pricing, catalog, blog/news, docs landing), require the agent to read `DESIGN.md` and `src/styles/design-system.css` first and **import tokens and shared primitives only**.
+. Refuse raw palette utility classes (`bg-slate-800`, `text-gray-500`, arbitrary hex colors) in new markup.
+. Run `ui-check` in both light and dark modes and refine until it passes.
+. When a real visual need appears later — for example, promoting a `minimal` site to `editorial` by adding a warm secondary accent so landmarks stop competing with interactive actions — update the CSS token file, `DESIGN.md`, and `public/.well-known/design-system.kdl` in the **same change**.
+
+== Related
+
+* xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design] — why open prompts drift and why blind upfront systems turn generic
+* xref:reference/ai-site-design-contract.adoc[AI site design contract] — tokens, complexity tiers, banned patterns, and prompt shapes
+* xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] — cleanup pass for a site that already exists
+* xref:reference/notable-web-ui-designs.adoc[Notable web UI designs] — curated live and archived visual references

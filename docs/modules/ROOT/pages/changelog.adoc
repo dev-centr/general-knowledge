@@ -4,6 +4,12 @@
 
 == 2026-12-24
 
+=== Web design system bootstrap algorithm
+
+* Added xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI] and themed orientation diagram `web-design-system-loop.svg` (`.mmd` source, `.theme.json`, `.fixed.svg`, `.host.svg`) documenting the 5-step loop: evaluate domain, confirm complexity tier (`minimal`, `editorial`, `expressive`, `system`) with the user, generate bounded WCAG AA light/dark swatches, stress-test one anchor slice, infer utility roles, and codify CSS tokens + `DESIGN.md` (+ optional `design-system.kdl`).
+* Updated xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design], xref:reference/ai-site-design-contract.adoc[AI site design contract], xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site], `nav.adoc`, and `how-to/index.adoc`.
+* Detail: xref:changelog-details/2026-12-24 - web-design-system-bootstrap-algorithm.adoc[Web design system bootstrap algorithm].
+
 === README internationalization standard
 
 * Added xref:reference/readme-internationalization.adoc[README internationalization] specifying the `README.<locale>.<ext>` filename grammar, ISO 639/BCP 47 validation, `readme/` and root layout precedence, default-locale declaration, deterministic fallback matching, RTL and endonym display, manual link-bar deduplication, and HTTP `Vary: Accept-Language` rules.

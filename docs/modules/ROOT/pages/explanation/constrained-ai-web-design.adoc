@@ -3,8 +3,8 @@
 :page-audience: Developers shipping a public site with an AI coding agent
 :page-usage-context: Explanation on the general-knowledge hub. Read this before the how-to or the token reference.
 :page-orig-author: Ryan Johnson
-:page-last-author: Cursor agent on behalf of Ryan Johnson
-:page-last-edited: 2026-11-12
+:page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
+:page-last-edited: 2026-12-24
 :page-created: 2026-11-12
 :page-published: 2026-11-12
 :page-diataxis: explanation
@@ -83,6 +83,26 @@ Product-shaped sections matter for the same reason.
 A file tree, a diff, or a chat transcript gives the visitor something specific to recognize.
 An open prompt that has no asset to imitate reaches for a generic icon in a rounded square, because a text prompt is a weak way to invent a cohesive illustration.
 
+== Generating a design system in a vacuum fails too
+
+Asking an agent to lock a design system before building multiple marketing pages solves cross-page drift, but doing it completely blind introduces two opposite failure modes:
+
+* **Generic defaults:** Without real copy, product surfaces, or a bounded aesthetic budget, models invent safe, sterile "generic SaaS" tokens and dozens of variables no page ever uses.
+* **Rigid, app-like uniformity:** Abstract component catalogs push marketing pages into uniform dashboard-card grids instead of alternating editorial rhythm.
+
+The reliable middle ground pairs **domain-driven complexity gating** with **swatch-first inference**:
+
+. The agent evaluates the product's domain, audience, and content density, proposes one complexity tier (`minimal`, `editorial`, `expressive`, or `system`), and waits for the person to agree or choose an alternate.
+. Within that tier's swatch and gradient budget, the agent generates paired light and dark inspiration swatches verified for WCAG AA contrast.
+. The agent stress-tests those swatches on **one anchor slice** (hero plus two or three contrasting bands with real copy and product-shaped UI), infers what each swatch actually *owns* and *must not do*, and prunes anything unused.
+. Only then does it lock the result into executable CSS custom properties, prose `DESIGN.md`, and optional `/.well-known/design-system.kdl`, so later pages and agents import the contract mechanically instead of remembering prose.
+
+A site can also promote deliberately as real friction surfaces.
+For example, `devcentr.org` started at `minimal` (cool steel neutrals plus a single Teal signal).
+When interactive actions, section eyebrows, release badges, and telemetry statuses began competing in the same cool hue, the preview branch promoted to `editorial` by adding one restrained warm copper/amber secondary accent strictly for landmarks and brand core — updating CSS, `DESIGN.md`, and `design-system.kdl` together.
+
+Step-by-step greenfield workflow: xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI].
+
 == Where this sits next to studio bootstrap
 
 xref:explanation/infrastructure/vibe-coding-bootstrap.adoc[Vibe coding bootstrap] gets the studio ready: skills, MCP, agent rules.
@@ -90,7 +110,6 @@ It does not choose type, spacing, or color.
 Business Bootstrap's xref:business-bootstrap::design/index.adoc[Design] area chooses a canvas (Penpot, Lunacy, Figma) and hands mockups to implementation.
 This page is the gap between those two: the contract you give the agent once it can edit the repo.
 
-There is no tutorial here that builds a page from an empty folder.
-A tutorial would be a guided build whose point is to learn the contract by using it once.
-xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] assumes the site already runs and you want the drift gone.
-xref:reference/ai-site-design-contract.adoc[AI site design contract] is the list you look up while you do that.
+* Starting fresh or planning a redesign: xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI].
+* Tightening a site that already runs: xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site].
+* Token lookup, complexity tiers, and prompt shapes: xref:reference/ai-site-design-contract.adoc[AI site design contract].

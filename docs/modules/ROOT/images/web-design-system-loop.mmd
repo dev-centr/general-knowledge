@@ -1,0 +1,35 @@
+---
+title: Domain-driven web design system loop
+---
+flowchart TB
+  accTitle: Domain-driven web design system loop
+  accDescr: Evaluate the problem domain and propose a complexity tier (minimal, editorial, expressive, or system). After the user confirms or chooses an alternate tier, generate bounded light and dark color and gradient swatches verified for WCAG AA contrast. Stress-test them on one anchor slice, infer explicit functional roles while pruning unused swatches, codify into CSS tokens, DESIGN.md, and optional design-system.kdl, then fan out remaining pages and evolve deliberately.
+  eval["1. Evaluate problem domain\naudience, density, brand assets, page scope"]
+  tier["Propose complexity tier\nminimal · editorial · expressive · system\n+ swatch & gradient budget"]
+  gate{"User confirms\nor picks alternate?"}
+  swatches["2. Generate bounded swatches\nlight + dark pairs, WCAG AA verified"]
+  anchor["3. Stress-test one anchor slice\ntokens CSS + hero & 2-3 contrasting bands"]
+  infer["4. Infer roles & prune\nwhat each color/gradient owns & must not do"]
+  codify["Codify source of truth\nsrc/styles/design-system.css\nDESIGN.md (+ optional design-system.kdl)"]
+  fanout["5. Fan out remaining pages\nimport tokens only · ui-check light & dark"]
+  evolve["Evolve deliberately\npromote tier / update CSS + prose + KDL together"]
+
+  eval --> tier
+  tier --> gate
+  gate -->|"Alternate tier"| tier
+  gate -->|"Approved"| swatches
+  swatches --> anchor
+  anchor --> infer
+  infer --> codify
+  codify --> fanout
+  fanout --> evolve
+  evolve -.->|"New visual need"| swatches
+
+  class eval,codify success
+  class tier,swatches,anchor,infer secondary
+  class gate warning
+  class fanout,evolve primary
+  classDef primary fill:#ffffff,stroke:#2c2c2c,color:#1a1a1a,stroke-width:2px
+  classDef secondary fill:#e8f0ea,stroke:#1f3a2e,color:#1a1a1a,stroke-width:2px
+  classDef success fill:#1f3a2e,stroke:#1f3a2e,color:#f7f3e8,stroke-width:2px
+  classDef warning fill:#f7f3e8,stroke:#6b5a3e,color:#1a1a1a,stroke-width:2px

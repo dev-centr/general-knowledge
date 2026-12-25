@@ -52,6 +52,7 @@ const sources = [
   'seo-discovery-system',
   'agent-ui-surface-layers',
   'agent-ui-adoption-flow',
+  'web-design-system-loop',
   'windows-path-truncation-flow',
   'readme-i18n-resolution',
   'graphics/gpu-api-jobs',

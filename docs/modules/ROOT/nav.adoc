@@ -38,6 +38,7 @@
 ** xref:how-to/composio-cloudflare-connection.adoc[Composio Cloudflare Connection]
 ** xref:how-to/google-cloud-oauth-for-personal-tools.adoc[Google Cloud OAuth (personal tools)]
 ** xref:how-to/bootstrap-cursor-skills.adoc[Bootstrap Cursor Skills]
+** xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI]
 ** xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site]
 ** xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app]
 ** xref:how-to/secrets-distribution-cli-mcp.adoc[Secrets distribution (CLI · MCP)]

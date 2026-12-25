@@ -27,8 +27,7 @@ You already have a site the agent built, and the pages work.
 They still look like a sequence of prompts: radii disagree, every block is a card, and empty areas are icons in rounded squares.
 
 This is a how-to for that site.
-A tutorial would walk you through building one small page from an empty folder so you learn the contract.
-That lesson is not written yet.
+Starting fresh or planning a redesign before building multiple pages? Use xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI].
 Why the drift happens is xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design].
 The token names and banned patterns are xref:reference/ai-site-design-contract.adoc[AI site design contract].
 
@@ -98,6 +97,7 @@ That is the condition the next prompt should meet.
 
 == Related
 
+* xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI] — greenfield domain -> complexity gate -> swatches -> anchor slice -> codify
 * xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design] — why open prompts drift
 * xref:reference/ai-site-design-contract.adoc[AI site design contract] — tokens, tells, prompt shapes
 * xref:explanation/infrastructure/vibe-coding-bootstrap.adoc[Vibe coding bootstrap] — studio setup, before any of this

@@ -7,10 +7,9 @@ Task-oriented guides. Pick a guide when you already know what you want to do.
 
 A how-to assumes the goal and the thing you are changing.
 A tutorial would teach by building a small example from the start.
-For AI-built sites, the how-to is xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] (the site already runs).
-The from-scratch lesson is not written; the Tutorials landing says so.
+For AI-built sites, start fresh with xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI] or repair drift with xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] (the site already runs).
 Why the pages drift: xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design].
-Tokens: xref:reference/ai-site-design-contract.adoc[AI site design contract].
+Tokens and complexity tiers: xref:reference/ai-site-design-contract.adoc[AI site design contract].
 
 == Featured
 
@@ -21,6 +20,7 @@ Tokens: xref:reference/ai-site-design-contract.adoc[AI site design contract].
 * xref:tools:agent-rules:bitwarden-cli-agents.adoc[Bitwarden CLI for agentic workflows] — optional vault session persist for agents.
 * xref:how-to/context7-mcp-setup.adoc[Context7 MCP and Skills setup] — Library/API docs MCP for version-sensitive agent work.
 * xref:how-to/bootstrap-cursor-skills.adoc[Bootstrap Cursor skills] — Personal Agent Skills without clogging always-on User Rules; YAML `description` is trigger words, not a lay blurb (skill `write-a-skill`). Operator path or drop the recipe into a permissive agent. Framing: xref:explanation/infrastructure/vibe-coding-bootstrap.adoc[Vibe coding bootstrap].
+* xref:how-to/bootstrap-a-web-design-system-with-ai.adoc[Bootstrap a web design system with AI] — evaluate domain, confirm a complexity tier, generate bounded light/dark swatches, stress-test one anchor slice, and codify CSS + `DESIGN.md` (+ optional KDL).
 * xref:how-to/tighten-an-ai-built-site.adoc[Tighten an AI-built site] — lock tokens, drop nested cards, and prompt from one screenshot. The site already runs. Why it drifted: xref:explanation/constrained-ai-web-design.adoc[Constrained AI web design].
 * xref:how-to/add-agent-operable-web-ui.adoc[Add an agent-operable UI layer to a web app] — expose structured state and gated actions via plain WebMCP (`document.modelContext`) or Vercel UI SDK (`createAgent` + `registerTools`). Reference: xref:reference/agent-operable-web-ui.adoc[Agent-operable web UI].
 * xref:business-bootstrap::tutorials/fast-org-bootstrap.adoc[Fast org bootstrap] — GitHub org identity (profile, site, docs hub) as an agent skill; capability-area IT stays in Business Bootstrap. Not the same as installing Cursor skills.
