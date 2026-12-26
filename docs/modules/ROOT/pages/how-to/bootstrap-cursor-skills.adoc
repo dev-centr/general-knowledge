@@ -84,7 +84,7 @@ Each `SKILL.md` `description` lists **trigger words** (third person: utterances,
 
 [source,powershell]
 ----
-$base = "$env:code\github.com\dev-centr\agent-rules\skills"
+$base = "$env:CODE_ROOT\github.com\dev-centr\agent-rules\skills"
 cmd /c mklink /J "$env:USERPROFILE\.cursor\skills\writing-news" "$base\writing-news"
 cmd /c mklink /J "$env:USERPROFILE\.cursor\skills\writing-blog" "$base\writing-blog"
 ----

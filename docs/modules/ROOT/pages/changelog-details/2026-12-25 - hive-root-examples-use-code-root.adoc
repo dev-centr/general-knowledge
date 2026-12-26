@@ -1,0 +1,9 @@
+= 2026-12-25
+:page-audience: Maintainers installing Cursor skills from the hive
+:page-usage-context: Changelog detail for CODE_ROOT hive examples
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== Hive root examples use CODE_ROOT
+
+The Windows how-to for Cursor skill junctions now reads the hive from `$env:CODE_ROOT`. The old `$env:code` alias is no longer part of the install examples.

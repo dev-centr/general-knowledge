@@ -2,6 +2,13 @@
 :page-last-author: name=Ryan Johnson; harness=antigravity; model=gemini-4-neon
 :page-last-edited: 2026-12-24
 
+== 2026-12-25
+
+=== Hive root examples use CODE_ROOT
+
+* xref:how-to/bootstrap-cursor-skills.adoc[Bootstrap Cursor skills] now junctions from `$env:CODE_ROOT`.
+* Detail: xref:changelog-details/2026-12-25 - hive-root-examples-use-code-root.adoc[Hive root examples use CODE_ROOT].
+
 == 2026-12-24
 
 === Web design system bootstrap algorithm
